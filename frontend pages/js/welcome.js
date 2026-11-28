@@ -44,7 +44,7 @@
     onVerified() {
       state.verifiedAt = new Date().toISOString();
       save();
-      location.href = hasFinishedOnboarding() ? "index.html#dashboard" : "onboarding.html#step-1";
+      location.href = hasFinishedOnboarding() ? "../index.html#dashboard" : "onboarding.html#step-1";
     },
   });
 

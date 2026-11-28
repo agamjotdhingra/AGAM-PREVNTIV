@@ -607,7 +607,7 @@
     el.topBack.addEventListener("click", () => {
       if (state.step > 1) return goTo(state.step - 1);
       if (document.referrer && new URL(document.referrer).origin === location.origin) history.back();
-      else window.location.href = "index.html";
+      else window.location.href = "../index.html";
     });
 
     el.addSurgery.addEventListener("click", () => {
