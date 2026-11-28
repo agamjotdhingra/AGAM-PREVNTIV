@@ -355,8 +355,18 @@
   const TITLES = { dashboard: "Dashboard", verifications: "Pending Verifications", patients: "Patient Registry", doctors: "Doctor Registry", hospitals: "Hospital Registry", labs: "Lab Registry", notifications: "Notifications" };
   let closeMenus = () => {};
 
+  // Paths: /admin (dashboard), /admin/verifications, /admin/patients, /admin/doctors,
+  // /admin/hospitals, /admin/labs, /admin/notifications
+  const router = AppRouter.init({
+    base: "/admin",
+    segments: ROUTES,
+    toPath: r => (r === "dashboard" ? "" : r),
+    fromPath: p => p || "dashboard",
+  });
+
   function route() {
-    const name = ROUTES.includes(location.hash.slice(1)) ? location.hash.slice(1) : "dashboard";
+    const asked = router.current();
+    const name = ROUTES.includes(asked) ? asked : "dashboard";
     closeMenus();
     closeDrawer();
     $('[data-view="dashboard"]').hidden = name !== "dashboard";
@@ -381,7 +391,7 @@
   }
 
   function bind() {
-    window.addEventListener("hashchange", route);
+    router.onChange(route);
     closeMenus = window.AdminUI.bindMenus();
     window.AdminUI.bindUnbuilt();
     window.AdminUI.bindDrawer();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prevntiv | Set up your health profile</title>
-  <link rel="icon" type="image/png" href="../assets/logo_transparent.png">
+  <link rel="icon" type="image/png" href="/assets/logo_transparent.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,40 +12,18 @@
 
   <!-- Same Tailwind CDN setup as index.html; onboarding tokens are namespaced under `ob` -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            ob: {
-              primary: '#006C49',
-              'primary-hover': '#00563A',
-              container: '#00855A',
-              surface: '#F4FBF4',
-              bright: '#FBFDFA',
-              outline: '#C3CAC3',
-              line: '#DDE4DD',
-              ink: '#191C1A',
-              muted: '#404943',
-              subtle: '#6F7970',
-              healthy: '#B7EDC9',
-              'on-healthy': '#00522F',
-            }
-          },
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
-        }
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="css/onboarding.css">
+  <script src="/app/js/router.js"></script>
+  <script src="/app/js/tw-config.js"></script>
+  <link rel="stylesheet" href="/app/css/onboarding.css">
+  <link rel="stylesheet" href="/app/css/app.css">
 </head>
 <body class="bg-ob-surface text-ob-ink font-sans antialiased min-h-screen flex flex-col">
 
   <!-- Top bar: logo + Back (Figma: Personal Details – Step 1) -->
   <header class="bg-white border-b border-ob-line">
     <div class="max-w-[1200px] mx-auto h-16 px-5 sm:px-8 flex items-center justify-between">
-      <a href="../index.html" class="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ob-primary" aria-label="Prevntiv home">
-        <img src="../assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+      <a href="/" class="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ob-primary" aria-label="Prevntiv home">
+        <img src="/assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
       </a>
       <button type="button" id="ob-top-back" class="ob-btn-text">
         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
@@ -312,7 +290,7 @@
             Share
           </button>
         </div>
-        <a href="../index.html#dashboard" class="ob-btn-primary w-full mt-4 !h-12">
+        <a href="/patient#dashboard" class="ob-btn-primary w-full mt-4 !h-12">
           Go to My Dashboard
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
         </a>
@@ -324,6 +302,6 @@
 
   <!-- QR code for the Prevntiv ID (MIT, kazuhikoarase/qrcode-generator) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
-  <script src="js/onboarding.js" defer></script>
+  <script src="/app/js/onboarding.js" defer></script>
 </body>
 </html>

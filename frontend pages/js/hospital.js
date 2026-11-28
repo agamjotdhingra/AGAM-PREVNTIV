@@ -249,7 +249,7 @@
     Object.assign(a, { status: "Discharged", bed: "", summaryId });
     renderDashboard();
     toast("Discharge finalized", `${a.patient} has been discharged. Bed ${bedCode} is now available.`);
-    location.hash = `summary/${summaryId}`;
+    router.go(`summary/${summaryId}`);
   }
 
   // =====================================================================
@@ -400,8 +400,18 @@
   const TITLES = { dashboard: "Command Center", admissions: "Patient Admissions", discharge: "Patient Discharge", summary: "Clinical Summary", staff: "Staff Registry", wards: "Ward Management", beds: "Bed Roster" };
   let closeMenus = () => {};
 
+  // Paths: /hospital (command center), /hospital/admissions, /hospital/discharge/<id>,
+  // /hospital/summary/<id>, /hospital/staff, /hospital/wards, /hospital/beds[/<ward>]
+  const router = AppRouter.init({
+    base: "/hospital",
+    segments: Object.keys(TITLES),
+    toPath: r => (r === "dashboard" ? "" : r),
+    fromPath: p => p || "dashboard",
+    owns: rest => !AppRouter.isAccessPath(rest),
+  });
+
   function route() {
-    const [name0, arg] = location.hash.slice(1).split("/");
+    const [name0, arg] = router.current().split("/");
     const name = TITLES[name0] ? name0 : "dashboard";
     closeMenus();
     closeDrawer();
@@ -436,14 +446,14 @@
   }
 
   function bind() {
-    window.addEventListener("hashchange", route);
+    router.onChange(route);
     closeMenus = window.AdminUI.bindMenus();
     window.AdminUI.bindUnbuilt();
     window.AdminUI.bindDrawer();
 
     $("#ward-occupancy").addEventListener("click", e => {
       const tr = e.target.closest("tr[data-ward]");
-      if (tr && !e.target.closest("a")) location.hash = `beds/${tr.dataset.ward}`;
+      if (tr && !e.target.closest("a")) router.go(`beds/${tr.dataset.ward}`);
     });
 
     $("#discharge-form").addEventListener("submit", finalizeDischarge);
@@ -461,7 +471,7 @@
     $("#bed-search").addEventListener("input", () => { bedView.shown = BED_PAGE; renderBeds(); });
     $("#bed-ward").addEventListener("change", e => {
       bedView.shown = BED_PAGE;
-      history.replaceState(null, "", e.target.value ? `#beds/${e.target.value}` : "#beds");
+      router.replace(e.target.value ? `beds/${e.target.value}` : "beds");
       renderBeds();
     });
     $("#bed-status").addEventListener("click", e => {

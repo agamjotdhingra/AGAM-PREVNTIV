@@ -1,13 +1,14 @@
 /**
  * Prevntiv — Professional & facility access (join.html)
  *
- * One flow, three portals (?portal=clinical | hospital | lab), built from the Figma row-4 frames:
- *   #login     Professional Login (all three portals)
- *   #phone     Phone Verification       (hospital / lab application, or "sign in with OTP")
- *   #otp       OTP Verification – Enter Code
- *   #details   Professional Sign Up – Step 1 / Hospital Details / Lab Details
- *   #documents Professional Sign Up – Step 2 / Verification – Step 2·3
- *   #review    Professional Onboarding – Under Review / Under Review – Step 3·4
+ * One flow, three portals, built from the Figma row-4 frames. The portal comes from the path:
+ * /doctor/... (clinical), /hospital/..., /lab/...
+ *   /<area>/login           Professional Login (all three portals)
+ *   /<area>/join/phone      Phone Verification   (hospital / lab application, or "sign in with OTP")
+ *   /<area>/join/otp        OTP Verification – Enter Code
+ *   /<area>/join/details    Professional Sign Up – Step 1 / Hospital Details / Lab Details
+ *   /<area>/join/documents  Professional Sign Up – Step 2 / Verification – Step 2·3
+ *   /<area>/join/review     Professional Onboarding – Under Review / Under Review – Step 3·4
  *
  * No auth, SMS or upload service exists yet: sign-in says so plainly, OTP accepts any 6 digits
  * (stated on the screen), and files never leave the browser. Text answers are kept in
@@ -40,7 +41,7 @@
 
   const PORTALS = {
     clinical: {
-      name: "Clinical Portal", short: "C", applyNeedsPhone: false, previewHref: "doctor.html", previewLabel: "Doctor",
+      name: "Clinical Portal", short: "C", applyNeedsPhone: false, previewHref: "/doctor", previewLabel: "Doctor",
       steps: ["Basic details", "Verification", "Under review"],
       titles: { details: "Create professional account", documents: "Professional verification" },
       subs: {
@@ -69,7 +70,7 @@
       team: "credentialing team",
     },
     hospital: {
-      name: "Hospital Portal", short: "H", applyNeedsPhone: true, previewHref: "hospital.html", previewLabel: "Hospital Admin",
+      name: "Hospital Portal", short: "H", applyNeedsPhone: true, previewHref: "/hospital", previewLabel: "Hospital Admin",
       steps: ["Hospital details", "Verification", "Under review"],
       titles: { details: "Hospital details", documents: "Document verification" },
       subs: {
@@ -88,7 +89,7 @@
       team: "compliance team",
     },
     lab: {
-      name: "Lab Portal", short: "L", applyNeedsPhone: true, previewHref: "lab.html", previewLabel: "Lab Admin",
+      name: "Lab Portal", short: "L", applyNeedsPhone: true, previewHref: "/lab", previewLabel: "Lab Admin",
       steps: ["Lab details", "Verification", "Under review"],
       titles: { details: "Lab details", documents: "Document verification" },
       subs: {
@@ -108,10 +109,9 @@
     },
   };
 
-  const portalKey = (() => {
-    const p = new URLSearchParams(location.search).get("portal");
-    return PORTALS[p] ? p : "clinical";
-  })();
+  const AREA_PORTAL = { doctor: "clinical", hospital: "hospital", lab: "lab" };
+  const area = location.pathname.split("/")[1];
+  const portalKey = AREA_PORTAL[area] || "clinical";
   const P = PORTALS[portalKey];
 
   // ---------------------------------------------------------------------------
@@ -563,10 +563,16 @@
   let pendingNotice = false;
   const VIEWS = ["login", "phone", "otp", "details", "documents", "review"];
 
-  function go(view) {
-    if (location.hash === `#${view}`) route();
-    else location.hash = view;
-  }
+  // login → /<area>/login; every other view → /<area>/join/<view> ("apply" picks the first step).
+  const router = AppRouter.init({
+    base: `/${Object.keys(AREA_PORTAL).find(a => AREA_PORTAL[a] === portalKey)}`,
+    segments: [...VIEWS, "apply"],
+    toPath: v => (v === "login" ? "login" : `join/${v}`),
+    fromPath: p => (!p || p === "login" ? "login" : p === "join" ? "apply" : p.replace(/^join\//, "")),
+    owns: AppRouter.isAccessPath,
+  });
+
+  function go(view) { router.go(view); }
 
   function resolve(view) {
     if (view === "apply") {
@@ -587,9 +593,9 @@
   }
 
   function route() {
-    const asked = (location.hash || "#login").slice(1);
+    const asked = router.current();
     const view = resolve(asked);
-    if (view !== asked) { history.replaceState(null, "", `#${view}`); }
+    if (view !== asked) router.replace(view);
 
     $$("[data-view]").forEach((sec) => (sec.hidden = !sec.dataset.view.split(" ").includes(view)));
     const applying = state.intent === "apply" || ["details", "documents", "review"].includes(view);
@@ -634,6 +640,6 @@
     currentView = view;
   }
 
-  window.addEventListener("hashchange", route);
+  router.onChange(route);
   route();
 })();

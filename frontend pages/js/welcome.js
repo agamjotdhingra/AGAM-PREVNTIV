@@ -1,13 +1,14 @@
 /**
  * Prevntiv — Welcome, Select your role, patient phone + OTP (welcome.html)
  *
- *   #welcome        Welcome to Prevntiv
- *   #role[?start]   Select Your Role  (?start = "Get started"; plain #role = "Log in")
- *   #phone / #otp   Patient phone verification
+ *   /  (or /welcome)               Welcome to Prevntiv
+ *   /welcome/role[?start]          Select Your Role  (?start = "Get started"; plain = "Log in")
+ *   /welcome/phone, /welcome/otp   Patient phone verification
  *
- * After OTP a patient goes to onboarding (onboarding.html) unless this browser already
- * finished it, in which case they go to the dashboard. Professionals, hospitals and labs
- * continue in join.html. There's no auth/SMS service yet (stated on the OTP screen).
+ * After OTP a patient goes to /onboarding unless this browser already finished it, in which
+ * case they go to the dashboard (/patient). Professionals, hospitals and labs continue at
+ * /doctor/login, /hospital/login and /lab/login. No auth/SMS service exists yet (stated on
+ * the OTP screen).
  */
 (function () {
   "use strict";
@@ -37,25 +38,32 @@
   }
 
   const phoneStep = window.PaVerify.phone({
-    onSubmit(phone) { state.phone = phone; save(); location.hash = "otp"; },
+    onSubmit(phone) { state.phone = phone; save(); router.go("otp"); },
   });
   const otpStep = window.PaVerify.otp({
     onResend: () => toast("New code requested. SMS isn't connected yet, so nothing was sent."),
     onVerified() {
       state.verifiedAt = new Date().toISOString();
       save();
-      location.href = hasFinishedOnboarding() ? "../index.html#dashboard" : "onboarding.html#step-1";
+      location.href = hasFinishedOnboarding() ? "/patient#dashboard" : "/onboarding";
     },
   });
 
   const TITLES = { welcome: "Health, without the heavy lifting", role: "Select your role", phone: "Verify your number", otp: "Enter code" };
+  const router = AppRouter.init({
+    base: "/welcome",
+    home: "/",
+    segments: Object.keys(TITLES),
+    toPath: r => (r === "welcome" ? "" : r),
+    fromPath: p => p || "welcome",
+  });
   let first = true;
 
   function route() {
-    const [rawView, query] = (location.hash || "#welcome").slice(1).split("?");
+    const [rawView, query] = router.current().split("?");
     let view = TITLES[rawView] ? rawView : "welcome";
     if (view === "otp" && !state.phone) view = "phone";
-    if (view !== rawView) history.replaceState(null, "", `#${view}`);
+    if (view !== rawView) router.replace(view);
 
     if (view === "role") {
       state.mode = query === "start" ? "start" : "login";
@@ -82,6 +90,6 @@
     first = false;
   }
 
-  window.addEventListener("hashchange", route);
+  router.onChange(route);
   route();
 })();

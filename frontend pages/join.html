@@ -4,29 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prevntiv | Professional access</title>
-  <link rel="icon" type="image/png" href="../assets/logo_transparent.png">
+  <link rel="icon" type="image/png" href="/assets/logo_transparent.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            pa: {
-              primary: '#006C49', container: '#00855A', surface: '#F4FBF4', mint: '#E6F4EC',
-              outline: '#C3CAC3', line: '#DDE4DD', ink: '#191C1A', muted: '#404943', subtle: '#6F7970',
-            }
-          },
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
-        }
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="css/join.css">
+  <script src="/app/js/router.js"></script>
+  <script src="/app/js/tw-config.js"></script>
+  <link rel="stylesheet" href="/app/css/join.css">
+  <link rel="stylesheet" href="/app/css/app.css">
 </head>
 <body class="pa-bg text-pa-ink font-sans antialiased min-h-screen flex flex-col">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg">Skip to content</a>
@@ -34,8 +22,8 @@
   <!-- Top bar (Figma: Professional Onboarding – Under Review header) -->
   <header class="pa-noprint">
     <div class="max-w-[1200px] mx-auto h-16 px-5 sm:px-8 flex items-center justify-between gap-4">
-      <a href="../index.html" class="flex items-center gap-3 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pa-primary" aria-label="Prevntiv home">
-        <img src="../assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+      <a href="/" class="flex items-center gap-3 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pa-primary" aria-label="Prevntiv home">
+        <img src="/assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
         <span class="h-5 w-px bg-pa-outline" aria-hidden="true"></span>
         <span class="text-sm font-medium text-pa-muted" data-portal-name>Clinical Portal</span>
       </a>
@@ -99,9 +87,9 @@
       <nav class="mt-8 flex flex-col items-center gap-2 pa-noprint" aria-label="Choose a portal">
         <span class="text-xs text-pa-subtle">Signing in as</span>
         <div class="pa-portals" id="portal-switch">
-          <a href="join.html?portal=clinical#login" data-portal-link="clinical">Clinician</a>
-          <a href="join.html?portal=hospital#login" data-portal-link="hospital">Hospital</a>
-          <a href="join.html?portal=lab#login" data-portal-link="lab">Lab</a>
+          <a href="/doctor/login" data-portal-link="clinical">Clinician</a>
+          <a href="/hospital/login" data-portal-link="hospital">Hospital</a>
+          <a href="/lab/login" data-portal-link="lab">Lab</a>
         </div>
       </nav>
     </section>
@@ -251,7 +239,7 @@
         </div>
 
         <div class="mt-7 flex flex-col sm:flex-row gap-3 pa-noprint">
-          <a href="../index.html" class="pa-btn sm:flex-1">
+          <a href="/" class="pa-btn sm:flex-1">
             <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg>
             Return to homepage
           </a>
@@ -267,7 +255,7 @@
 
   <div id="pa-toast" class="pa-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/pa-verify.js"></script>
-  <script src="js/join.js"></script>
+  <script src="/app/js/pa-verify.js"></script>
+  <script src="/app/js/join.js"></script>
 </body>
 </html>

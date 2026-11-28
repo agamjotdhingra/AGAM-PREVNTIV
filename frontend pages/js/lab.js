@@ -1,6 +1,6 @@
 /**
  * Prevntiv — Lab Admin controller (lab.html)
- * Routes: #dashboard · #search · #upload/<patientId> · #reports[/critical]
+ * Routes: /lab · /lab/search · /lab/upload/<patientId> · /lab/reports[/critical]
  *
  * Flow: Search patient → Proceed to Upload (patient locked) → Submit → report appears in
  * All Reports and on the dashboard. Files stay in the browser (object URLs); there is no lab API yet.
@@ -111,7 +111,8 @@
     const p = patientById(decodeURIComponent(id || ""));
     if (!p) {
       toast("Search for a patient first", "Reports are always attached to a verified patient record.", { tone: "info", ms: 3600 });
-      location.replace("#search");
+      router.replace("search");
+      queueMicrotask(route);
       return false;
     }
     uploadPatient = p;
@@ -186,7 +187,7 @@
     L.lastUpdated = `Today, ${new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`;
     toast("Report published", `${report.name} for ${uploadPatient.name} is now in All Reports.`);
     flashId = report.id;
-    location.hash = "reports";
+    router.go("reports");
   }
 
   // =====================================================================
@@ -239,8 +240,17 @@
   // =====================================================================
   const TITLES = { dashboard: "Lab Admin Dashboard", search: "Search Patient", upload: "Upload Lab Report", reports: "All Reports" };
 
+  // Paths: /lab (dashboard), /lab/search, /lab/upload/<patient id>, /lab/reports[/critical]
+  const router = AppRouter.init({
+    base: "/lab",
+    segments: Object.keys(TITLES),
+    toPath: r => (r === "dashboard" ? "" : r),
+    fromPath: p => p || "dashboard",
+    owns: rest => !AppRouter.isAccessPath(rest),
+  });
+
   function route() {
-    const [name0, arg] = location.hash.slice(1).split("/");
+    const [name0, arg] = router.current().split("/");
     const name = TITLES[name0] ? name0 : "dashboard";
     closeDrawer();
     if (name === "upload" && !renderUpload(arg)) return;
@@ -263,7 +273,7 @@
   }
 
   function bind() {
-    window.addEventListener("hashchange", route);
+    router.onChange(route);
     window.AdminUI.bindUnbuilt();
     window.AdminUI.bindDrawer();
 

@@ -4,30 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Prevntiv | Health, without the heavy lifting</title>
-  <link rel="icon" type="image/png" href="../assets/logo_transparent.png">
+  <link rel="icon" type="image/png" href="/assets/logo_transparent.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            pa: {
-              primary: '#006C49', container: '#00855A', surface: '#F4FBF4', mint: '#E6F4EC',
-              outline: '#C3CAC3', line: '#DDE4DD', ink: '#191C1A', muted: '#404943', subtle: '#6F7970',
-            }
-          },
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
-        }
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="css/join.css">
-  <link rel="stylesheet" href="css/welcome.css">
+  <script src="/app/js/router.js"></script>
+  <script src="/app/js/tw-config.js"></script>
+  <link rel="stylesheet" href="/app/css/join.css">
+  <link rel="stylesheet" href="/app/css/welcome.css">
+  <link rel="stylesheet" href="/app/css/app.css">
 </head>
 <body class="pa-bg text-pa-ink font-sans antialiased min-h-screen flex flex-col">
   <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg">Skip to content</a>
@@ -35,7 +23,7 @@
   <header>
     <div class="max-w-[1200px] mx-auto h-16 px-5 sm:px-8 flex items-center justify-between gap-4">
       <a href="#welcome" class="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pa-primary" aria-label="Prevntiv home">
-        <img src="../assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+        <img src="/assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
       </a>
       <a href="#role" data-hide-on="role" class="text-sm font-semibold text-pa-primary rounded px-2 py-1 hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-pa-primary">Log in</a>
     </div>
@@ -106,25 +94,26 @@
             <span class="wl-role-text">See your health records and test results, and talk to your care team securely.</span>
             <span class="wl-role-cta" data-role-cta>Continue <span aria-hidden="true">→</span></span>
           </a></li>
-          <li><a class="wl-role" href="join.html?portal=clinical#login">
+          <li><a class="wl-role" href="/doctor/login">
             <span class="wl-role-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v6M9 14h6"/></svg></span>
             <span class="wl-role-title">Professional</span>
             <span class="wl-role-text">Manage patient care, review clinical data and coordinate with care teams.</span>
             <span class="wl-role-cta">Provider login <span aria-hidden="true">→</span></span>
           </a></li>
-          <li><a class="wl-role" href="join.html?portal=hospital#login">
+          <li><a class="wl-role" href="/hospital/login">
             <span class="wl-role-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M10 9h4M12 7v4M9 21v-5h6v5"/></svg></span>
             <span class="wl-role-title">Hospital admin</span>
             <span class="wl-role-text">Oversee facility operations, manage staff access and track compliance.</span>
             <span class="wl-role-cta">Admin access <span aria-hidden="true">→</span></span>
           </a></li>
-          <li><a class="wl-role" href="join.html?portal=lab#login">
+          <li><a class="wl-role" href="/lab/login">
             <span class="wl-role-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg></span>
             <span class="wl-role-title">Lab</span>
             <span class="wl-role-text">Process orders, upload diagnostic results and manage lab integrations.</span>
             <span class="wl-role-cta">Lab portal <span aria-hidden="true">→</span></span>
           </a></li>
         </ul>
+        <p class="mt-8 text-center text-sm text-pa-muted">Prevntiv team member? <a href="/admin" class="pa-link">Open platform admin</a></p>
       </div>
     </section>
 
@@ -201,7 +190,7 @@
 
   <div id="pa-toast" class="pa-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="js/pa-verify.js"></script>
-  <script src="js/welcome.js"></script>
+  <script src="/app/js/pa-verify.js"></script>
+  <script src="/app/js/welcome.js"></script>
 </body>
 </html>

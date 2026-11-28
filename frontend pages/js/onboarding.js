@@ -1,6 +1,7 @@
 /**
  * Prevntiv — Patient onboarding controller
  * Steps: 1 Personal Details → 2 Health Assessment → 3 Health History → 4 Sync → done (Prevntiv ID)
+ * Paths: /onboarding, /onboarding/health, /onboarding/history, /onboarding/devices, /onboarding/complete
  *
  * There is no onboarding API yet, so progress is kept as a draft in localStorage
  * (STORAGE_KEY) and survives refresh/back. Replace `persist()` / `submitProfile()`
@@ -184,12 +185,21 @@
     $$(".ob-step-line", el.stepper).forEach((line, i) => line.classList.toggle("is-done", i + 1 < step));
   }
 
+  // Paths: /onboarding (Personal details), /onboarding/health, /onboarding/history,
+  // /onboarding/devices, /onboarding/complete (Prevntiv ID). Routes are step numbers "1"–"5".
+  const STEP_SLUGS = ["", "", "health", "history", "devices", "complete"];
+  const router = AppRouter.init({
+    base: "/onboarding",
+    toPath: r => STEP_SLUGS[Number(r)] || "",
+    fromPath: p => String(Math.max(1, STEP_SLUGS.indexOf(p))),
+  });
+
   function goTo(step, { push = true } = {}) {
     const target = Math.min(Math.max(step, 1), BUILT_STEPS);
     state.step = target;
     persist();
     renderStep();
-    if (push) history.pushState({ step: target }, "", `#step-${target}`);
+    if (push) history.pushState({ step: target }, "", router.href(String(target)));
     window.scrollTo({ top: 0, behavior: "smooth" });
     const heading = $(`[data-panel="${target}"] h2`);
     if (heading) { heading.setAttribute("tabindex", "-1"); heading.focus({ preventScroll: true }); }
@@ -607,7 +617,7 @@
     el.topBack.addEventListener("click", () => {
       if (state.step > 1) return goTo(state.step - 1);
       if (document.referrer && new URL(document.referrer).origin === location.origin) history.back();
-      else window.location.href = "../index.html";
+      else window.location.href = "/";
     });
 
     el.addSurgery.addEventListener("click", () => {
@@ -618,16 +628,17 @@
     });
 
     window.addEventListener("popstate", () => {
-      const m = location.hash.match(/^#step-(\d)$/);
-      goTo(m ? Number(m[1]) : 1, { push: false });
+      goTo(Number(router.current()), { push: false });
       if (state.step === 2) hydrateStep2();
     });
   }
 
   function init() {
-    // Deep link (#step-2) wins over the saved draft, but never skip past an invalid step 1.
-    const m = location.hash.match(/^#step-(\d)$/);
-    let start = m ? Number(m[1]) : state.step;
+    // A step in the path (/onboarding/history) or an old #step-N link wins over the saved
+    // draft; plain /onboarding resumes the draft. Never skip past an invalid step 1.
+    const legacy = location.hash.match(/^#step-(\d)$/);
+    const hasStepInPath = location.pathname.replace(/\/+$/, "") !== "/onboarding";
+    let start = legacy ? Number(legacy[1]) : hasStepInPath ? Number(router.current()) : state.step;
     bindStep1();
     if (start > 1 && !(state.fullName && state.dob && state.gender)) start = 1;
     if (start === 5 && !state.prevntivId) start = 4;
@@ -640,7 +651,7 @@
     bindNav();
 
     state.step = Math.min(Math.max(start, 1), BUILT_STEPS);
-    history.replaceState({ step: state.step }, "", `#step-${state.step}`);
+    history.replaceState({ step: state.step }, "", router.href(String(state.step)));
     renderStep();
   }
 

@@ -31,7 +31,6 @@
   const todayISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
   const fmtDate = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
 
-  document.getElementById("dr-year").textContent = new Date().getFullYear();
 
   // ---------------------------------------------------------------------------
   // Shared bits
@@ -311,7 +310,7 @@
   $("#thread-search").addEventListener("input", renderThreadList);
 
   function showChat(pid) {
-    if (pid && !patient(pid)) { history.replaceState(null, "", "#chat"); pid = null; }
+    if (pid && !patient(pid)) { AppRouter.replace("chat"); pid = null; }
     activeThread = pid ? (threadFor(pid, true), pid) : null;
     if (activeThread) { threadFor(activeThread).unread = 0; syncUnread(); }
     renderThreadList();
@@ -699,10 +698,19 @@
   // ---------------------------------------------------------------------------
   const TITLES = { queue: "Priority Queue", patients: "My Patients", chat: "Messages", prescribe: "Prescribe", profile: "Profile" };
 
+  // Paths: /doctor (queue), /doctor/patients, /doctor/messages[/<id>], /doctor/prescribe[/<id>], /doctor/profile
+  const router = AppRouter.init({
+    base: "/doctor",
+    segments: Object.keys(TITLES),
+    toPath: r => (r === "queue" ? "" : r.replace(/^chat(?=\/|$)/, "messages")),
+    fromPath: p => (p ? p.replace(/^messages(?=\/|$)/, "chat") : "queue"),
+    owns: rest => !AppRouter.isAccessPath(rest),
+  });
+
   function route() {
-    const [view0, arg] = (location.hash.slice(1) || "queue").split("/");
+    const [view0, arg] = router.current().split("/");
     const view = TITLES[view0] ? view0 : "queue";
-    if (view !== view0) history.replaceState(null, "", "#queue");
+    if (view !== view0) router.replace("queue");
 
     $$("[data-view]").forEach(s => (s.hidden = s.dataset.view !== view));
     $$(".adm-nav-link[data-nav]").forEach(a => {
@@ -731,6 +739,6 @@
   U.bindUnbuilt();
   syncDoctor();
   syncUnread();
-  window.addEventListener("hashchange", route);
+  router.onChange(route);
   route();
 })();
