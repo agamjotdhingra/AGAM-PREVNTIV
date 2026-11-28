@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prevntiv | Lab Admin</title>
+  <link rel="icon" type="image/png" href="assets/logo_transparent.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#029C6B', dark: '#017A53', light: '#EDFAF5', mint: '#E8F8F2' },
+            canvas: '#F2F2F2',
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          maxWidth: { admin: '1280px' },
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-canvas text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg focus:shadow">Skip to content</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="bg-white border-b border-slate-200/70 sticky top-0 z-30">
+    <div class="max-w-admin mx-auto px-4 sm:px-8 min-h-16 flex flex-wrap md:flex-nowrap items-center gap-x-6 pt-3 md:pt-0">
+      <a href="#dashboard" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand" aria-label="Prevntiv lab admin home">
+        <img src="assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+      </a>
+
+      <nav class="adm-nav order-last md:order-none w-full md:w-auto md:flex-1 md:justify-center min-w-0 py-2 md:py-0 -mx-1 md:mx-0" aria-label="Lab admin">
+        <a href="#dashboard" class="adm-nav-link" data-nav="dashboard">Dashboard</a>
+        <a href="#reports" class="adm-nav-link" data-nav="reports">Reports</a>
+        <a href="#search" class="adm-nav-link" data-nav="search">Patients</a>
+        <button type="button" class="adm-nav-link" data-unbuilt="Lab settings">Settings</button>
+      </nav>
+
+      <div class="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
+        <button type="button" class="adm-icon-btn" aria-label="Notifications" data-unbuilt="Lab notifications">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
+        <button type="button" class="adm-icon-btn" aria-label="Help" data-unbuilt="Help centre">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </button>
+        <button type="button" class="adm-icon-btn" aria-label="Account" data-unbuilt="Account settings">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-1 w-full max-w-admin mx-auto px-4 sm:px-8 pt-8 pb-12" tabindex="-1">
+
+    <!-- ================= VIEW: LAB ADMIN DASHBOARD ================= -->
+    <section data-view="dashboard" aria-labelledby="lab-title" hidden>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <h1 id="lab-title" class="adm-title">Lab <span>Admin Dashboard</span></h1>
+        <p class="text-xs text-slate-500">Last updated: <span data-last-updated></span></p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <article class="adm-card lg:col-span-8 p-6 sm:p-7" aria-labelledby="published-kpi">
+          <h2 id="published-kpi" class="adm-label-caps">Total Reports Published</h2>
+          <p class="mt-2 text-[48px] leading-none font-normal text-brand tabular-nums" data-kpi="published"></p>
+          <div class="flex items-center justify-between mt-7">
+            <h3 class="text-lg font-medium text-slate-900">Reports by Test Type</h3>
+            <span class="text-brand" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/></svg></span>
+          </div>
+          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 mt-4" id="type-bars"></ul>
+        </article>
+
+        <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+          <a href="#reports/critical" class="adm-card adm-card--link p-6 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between"><h2 class="text-sm text-slate-600">Critical Reports</h2><span class="w-2 h-2 mt-1.5 rounded-full bg-red-700" aria-hidden="true"></span></div>
+            <div><p class="text-[28px] leading-none font-semibold text-red-700 tabular-nums" data-kpi="critical"></p><p class="text-xs text-slate-500 mt-1.5">Requires immediate review</p></div>
+          </a>
+          <article class="adm-card p-6 flex flex-col justify-between gap-3">
+            <div class="flex items-start justify-between"><h2 class="text-sm text-slate-600">Patients Served</h2><span class="text-slate-500" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+            <div><p class="text-[28px] leading-none font-semibold text-slate-900 tabular-nums" data-kpi="patientsServed"></p><p class="text-xs text-slate-500 mt-1.5">Unique ABHA IDs</p></div>
+          </article>
+        </div>
+      </div>
+
+      <div class="adm-card mt-6 p-4 flex flex-wrap items-center justify-center gap-3">
+        <a href="#search" class="adm-btn-outline"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search Patient by Health ID</a>
+        <a href="#search" class="adm-btn-primary"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>Upload New Report</a>
+      </div>
+
+      <article class="adm-card mt-6 overflow-hidden" aria-labelledby="recent-title">
+        <div class="flex items-center justify-between px-6 py-4 bg-emerald-50/60 border-b border-slate-100">
+          <h2 id="recent-title" class="text-[15px] font-medium text-slate-800">Recent Reports</h2>
+          <a href="#reports" class="adm-link">View All</a>
+        </div>
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th scope="col">Report Name</th><th scope="col">Patient Name</th><th scope="col">Category</th><th scope="col">Date</th><th scope="col">Status</th></tr></thead>
+            <tbody id="recent-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= VIEW: SEARCH PATIENT ================= -->
+    <section data-view="search" aria-labelledby="search-title" hidden>
+      <div class="adm-card max-w-[560px] mx-auto mt-4 p-6 sm:p-8">
+        <h1 id="search-title" class="adm-title text-center">Search <span>Patient</span></h1>
+        <p class="mt-2 text-center text-sm text-slate-500">Enter the patient's Health ID or mobile number to proceed with report upload.</p>
+        <form id="search-form" class="mt-6 flex gap-2" role="search" novalidate>
+          <label class="adm-search !max-w-none flex-1">
+            <span class="sr-only">Health ID or mobile number</span>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="patient-query" placeholder="e.g. PRE-9921-A or 98765 43210" autocomplete="off">
+          </label>
+          <button type="submit" class="adm-btn-primary">Search</button>
+        </form>
+        <div id="search-result" class="mt-5" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW: UPLOAD LAB REPORT ================= -->
+    <section data-view="upload" aria-labelledby="upload-title" hidden>
+      <form id="upload-form" class="adm-card max-w-[600px] mx-auto mt-4 p-6 sm:p-8" novalidate>
+        <h1 id="upload-title" class="adm-title text-center">Upload Lab <span>Report</span></h1>
+        <p class="mt-2 text-center text-sm text-slate-500">Enter clinical findings and attach the external report securely.</p>
+
+        <div class="mt-7 space-y-5">
+          <div>
+            <label for="up-patient" class="adm-field-label">Patient</label>
+            <div class="relative">
+              <input id="up-patient" class="adm-field !bg-slate-50 !text-slate-500 pr-10" readonly>
+              <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400" title="Locked to the patient you searched for"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+            </div>
+            <a href="#search" class="adm-link !text-xs !font-medium mt-1.5 inline-block">Change patient</a>
+          </div>
+
+          <div>
+            <label for="up-name" class="adm-field-label">Report Name</label>
+            <input id="up-name" class="adm-field" placeholder="e.g., Complete Blood Count" required aria-describedby="up-name-err">
+            <p class="adm-field-error" id="up-name-err"></p>
+          </div>
+
+          <div>
+            <label for="up-category" class="adm-field-label">Category</label>
+            <select id="up-category" class="adm-field adm-select !w-full" required aria-describedby="up-category-err"></select>
+            <p class="adm-field-error" id="up-category-err"></p>
+          </div>
+
+          <div>
+            <label for="up-findings" class="adm-field-label">Findings / Observations</label>
+            <textarea id="up-findings" rows="4" class="adm-field !h-auto py-2.5" placeholder="Enter clinical notes here..." aria-describedby="up-findings-err"></textarea>
+            <p class="adm-field-error" id="up-findings-err"></p>
+          </div>
+
+          <label class="flex items-start gap-3 rounded-lg border border-red-100 bg-red-50/50 px-4 py-3 cursor-pointer">
+            <input type="checkbox" id="up-critical" class="mt-0.5 w-4 h-4 accent-red-700">
+            <span><span class="block text-sm font-medium text-slate-800">Flag as critical</span><span class="block text-xs text-slate-500 mt-0.5">The report is highlighted for the treating physician and counted under Critical Reports.</span></span>
+          </label>
+
+          <div>
+            <p class="adm-field-label" id="up-doc-label">Report Document</p>
+            <div class="adm-drop" id="up-drop" role="button" tabindex="0" aria-labelledby="up-doc-label up-drop-text" aria-describedby="up-doc-err">
+              <input type="file" id="up-file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" class="sr-only" tabindex="-1">
+              <svg aria-hidden="true" class="text-brand" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M12 12v9M8 16l4-4 4 4"/></svg>
+              <p class="mt-2 text-sm font-medium text-slate-800" id="up-drop-text">Click to upload or drag and drop</p>
+              <p class="mt-0.5 text-xs text-slate-500">Supported formats: PDF, JPEG, PNG (Max 10MB)</p>
+            </div>
+            <div id="up-file-chip" class="mt-2" hidden></div>
+          </div>
+
+          <div>
+            <label for="up-url" class="adm-field-label">Or paste an external URL</label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>
+              <input id="up-url" type="url" class="adm-field pl-9" placeholder="https://..." aria-describedby="up-doc-err">
+            </div>
+            <p class="adm-field-error" id="up-doc-err"></p>
+          </div>
+        </div>
+
+        <button type="submit" class="adm-btn-primary w-full mt-7 !h-11">Submit Report <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></button>
+      </form>
+    </section>
+
+    <!-- ================= VIEW: ALL REPORTS ================= -->
+    <section data-view="reports" aria-labelledby="reports-title" hidden>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 id="reports-title" class="adm-title">All <span>Reports</span></h1>
+          <p class="mt-1 text-sm text-slate-500">Manage and review patient laboratory results.</p>
+        </div>
+        <a href="#search" class="adm-btn-primary"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload New Report</a>
+      </div>
+      <div class="mt-6 scroll-mt-24" id="reports-table"></div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white border-t border-slate-200/70">
+    <div class="max-w-admin mx-auto px-4 sm:px-8 py-5 flex flex-col md:flex-row items-center gap-3 md:gap-6 text-xs text-slate-500">
+      <span class="text-base font-semibold text-brand">Prevntiv</span>
+      <span class="md:mx-auto">© 2026 Prevntiv India. All rights reserved.</span>
+      <nav class="flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="Legal">
+        <span>Privacy Policy</span><span>Terms of Service</span><span>Compliance</span><span>Help Center</span>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Detail drawer -->
+  <div class="adm-scrim" id="adm-scrim" hidden></div>
+  <aside class="adm-drawer" id="adm-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="flex items-center justify-between px-6 h-16 border-b border-slate-100">
+      <h2 id="drawer-title" class="text-base font-semibold"></h2>
+      <button type="button" class="adm-icon-btn" data-close-drawer aria-label="Close details">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <dl class="p-6 space-y-4" id="drawer-body"></dl>
+    <div class="px-6 pb-6" id="drawer-actions"></div>
+  </aside>
+
+  <div class="adm-toasts" id="adm-toasts" aria-live="polite"></div>
+
+  <script src="js/admin-ui.js"></script>
+  <script src="js/lab-data.js"></script>
+  <script src="js/lab.js"></script>
+</body>
+</html>

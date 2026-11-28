@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prevntiv | Set up your health profile</title>
+  <link rel="icon" type="image/png" href="assets/logo_transparent.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Same Tailwind CDN setup as index.html; onboarding tokens are namespaced under `ob` -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ob: {
+              primary: '#006C49',
+              'primary-hover': '#00563A',
+              container: '#00855A',
+              surface: '#F4FBF4',
+              bright: '#FBFDFA',
+              outline: '#C3CAC3',
+              line: '#DDE4DD',
+              ink: '#191C1A',
+              muted: '#404943',
+              subtle: '#6F7970',
+              healthy: '#B7EDC9',
+              'on-healthy': '#00522F',
+            }
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/onboarding.css">
+</head>
+<body class="bg-ob-surface text-ob-ink font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top bar: logo + Back (Figma: Personal Details – Step 1) -->
+  <header class="bg-white border-b border-ob-line">
+    <div class="max-w-[1200px] mx-auto h-16 px-5 sm:px-8 flex items-center justify-between">
+      <a href="index.html" class="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ob-primary" aria-label="Prevntiv home">
+        <img src="assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+      </a>
+      <button type="button" id="ob-top-back" class="ob-btn-text">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 pb-16">
+    <!-- Title + stepper (Figma: Health Assessment – Step 2) -->
+    <section class="pt-10 sm:pt-12 pb-8 px-5 text-center" aria-labelledby="ob-title">
+      <h1 id="ob-title" class="text-[28px] sm:text-4xl font-bold tracking-tight text-ob-primary">Personal Details</h1>
+      <p id="ob-subtitle" class="mt-2 text-[15px] text-ob-muted">Tell us a little about yourself.</p>
+
+      <ol id="ob-stepper" class="ob-stepper mt-8" aria-label="Onboarding progress">
+        <li data-step="1"><span class="ob-step-dot">1</span><span class="ob-step-label">Basics</span></li>
+        <li class="ob-step-line" aria-hidden="true"></li>
+        <li data-step="2"><span class="ob-step-dot">2</span><span class="ob-step-label">Health</span></li>
+        <li class="ob-step-line" aria-hidden="true"></li>
+        <li data-step="3"><span class="ob-step-dot">3</span><span class="ob-step-label">History</span></li>
+        <li class="ob-step-line" aria-hidden="true"></li>
+        <li data-step="4"><span class="ob-step-dot">4</span><span class="ob-step-label">Sync</span></li>
+      </ol>
+    </section>
+
+    <form id="ob-form" class="px-4 sm:px-5" novalidate>
+
+      <!-- ================= STEP 1: PERSONAL DETAILS ================= -->
+      <section data-panel="1" class="ob-card max-w-[640px]" aria-labelledby="ob-s1-heading">
+        <div class="p-6 sm:p-8">
+          <h2 id="ob-s1-heading" class="text-base font-semibold text-ob-ink">Personal Information</h2>
+
+          <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-5">
+            <div class="sm:col-span-2">
+              <label for="ob-name" class="ob-label">Full Name</label>
+              <input id="ob-name" name="fullName" type="text" autocomplete="name" class="ob-input" placeholder="Enter your full name" required>
+              <p class="ob-error" data-error-for="ob-name"></p>
+            </div>
+
+            <div>
+              <label for="ob-dob" class="ob-label">Date of Birth</label>
+              <input id="ob-dob" name="dob" type="date" autocomplete="bday" class="ob-input" required>
+              <p class="ob-error" data-error-for="ob-dob"></p>
+            </div>
+            <div>
+              <label for="ob-age" class="ob-label">Age</label>
+              <input id="ob-age" name="age" type="number" inputmode="numeric" min="0" max="120" class="ob-input" placeholder="e.g. 30" aria-describedby="ob-age-hint">
+              <p id="ob-age-hint" class="sr-only">Calculated automatically from your date of birth.</p>
+            </div>
+
+            <div>
+              <label for="ob-gender" class="ob-label">Gender</label>
+              <select id="ob-gender" name="gender" class="ob-input ob-select" required>
+                <option value="" disabled selected>Select gender</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Non-binary</option>
+                <option>Prefer not to say</option>
+              </select>
+              <p class="ob-error" data-error-for="ob-gender"></p>
+            </div>
+            <div>
+              <div class="flex items-center justify-between">
+                <label for="ob-blood" class="ob-label">Blood Group</label>
+                <span class="ob-info" tabindex="0" role="note" aria-label="If you're unsure, leave this blank. Your doctor can add it from a lab report.">
+                  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  <span class="ob-tooltip" aria-hidden="true">Unsure? Leave it blank — your doctor can add it from a lab report.</span>
+                </span>
+              </div>
+              <select id="ob-blood" name="bloodGroup" class="ob-input ob-select">
+                <option value="" selected>Select blood group</option>
+                <option>A+</option><option>A−</option>
+                <option>B+</option><option>B−</option>
+                <option>AB+</option><option>AB−</option>
+                <option>O+</option><option>O−</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="ob-height-cm" class="ob-label">Height (cm)</label>
+              <input id="ob-height-cm" name="heightCm" type="number" inputmode="decimal" min="50" max="250" class="ob-input" placeholder="e.g. 175">
+            </div>
+            <div>
+              <label for="ob-weight-kg" class="ob-label">Weight (kg)</label>
+              <input id="ob-weight-kg" name="weightKg" type="number" inputmode="decimal" min="2" max="350" class="ob-input" placeholder="e.g. 70">
+            </div>
+
+            <div class="sm:col-span-2">
+              <div class="flex items-center justify-between">
+                <label for="ob-email" class="ob-label">Email Address</label>
+                <span class="text-xs text-ob-subtle">Optional</span>
+              </div>
+              <input id="ob-email" name="email" type="email" autocomplete="email" class="ob-input" placeholder="name@example.com">
+              <p class="ob-error" data-error-for="ob-email"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="ob-card-footer justify-end">
+          <button type="button" class="ob-btn-primary" data-action="next">
+            Continue
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= STEP 2: HEALTH ASSESSMENT ================= -->
+      <section data-panel="2" class="ob-card max-w-[896px]" aria-labelledby="ob-s2-heading" hidden>
+        <div class="p-6 sm:p-8">
+          <div class="grid grid-cols-1 lg:grid-cols-[1fr_220px] gap-6 items-start">
+            <div>
+              <h2 id="ob-s2-heading" class="ob-section-title">Physical Metrics</h2>
+              <p class="ob-section-sub">Let's start with some baseline physical information.</p>
+
+              <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="ob-height-ft" class="ob-label-caps">Height</label>
+                  <div class="ob-unit-field">
+                    <input id="ob-height-ft" type="text" inputmode="text" class="ob-input" placeholder="5' 10&quot;" aria-describedby="ob-height-ft-unit">
+                    <span id="ob-height-ft-unit" class="ob-unit">ft/in</span>
+                  </div>
+                </div>
+                <div>
+                  <label for="ob-weight-lbs" class="ob-label-caps">Weight</label>
+                  <div class="ob-unit-field">
+                    <input id="ob-weight-lbs" type="number" inputmode="decimal" min="5" max="770" class="ob-input" placeholder="165" aria-describedby="ob-weight-lbs-unit">
+                    <span id="ob-weight-lbs-unit" class="ob-unit">lbs</span>
+                  </div>
+                </div>
+                <div>
+                  <label for="ob-sleep" class="ob-label-caps">Avg Sleep</label>
+                  <div class="ob-unit-field">
+                    <input id="ob-sleep" name="avgSleep" type="number" inputmode="decimal" min="0" max="24" step="0.5" class="ob-input" placeholder="8" aria-describedby="ob-sleep-unit">
+                    <span id="ob-sleep-unit" class="ob-unit">hrs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Calculated BMI -->
+            <div class="ob-bmi" aria-live="polite">
+              <p class="ob-label-caps !mb-1">Calculated BMI</p>
+              <p id="ob-bmi-value" class="text-5xl font-bold tracking-tight text-ob-ink leading-none tabular-nums">—</p>
+              <span id="ob-bmi-band" class="ob-bmi-band" data-band="none">Add height &amp; weight</span>
+            </div>
+          </div>
+
+          <hr class="my-8 border-ob-line">
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <fieldset>
+              <legend class="ob-section-title">Present Medications</legend>
+              <p class="ob-section-sub">Are you currently taking any medications?</p>
+              <div class="ob-chips mt-4" data-group="medications" data-options='["Lisinopril","Atorvastatin"]' data-allow-other="true"></div>
+            </fieldset>
+            <fieldset>
+              <legend class="ob-section-title">Known Allergies</legend>
+              <p class="ob-section-sub">Are you allergic to any medications?</p>
+              <div class="ob-chips mt-4" data-group="allergies" data-options='["Penicillin","Sulfa Drugs","Latex"]' data-allow-other="true"></div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="ob-card-footer justify-between">
+          <button type="button" class="ob-btn-text" data-action="prev">Back</button>
+          <button type="button" class="ob-btn-primary" data-action="next">Continue</button>
+        </div>
+      </section>
+
+      <!-- ================= STEP 3: HEALTH HISTORY ================= -->
+      <section data-panel="3" class="ob-card max-w-[768px]" aria-labelledby="ob-s3-heading" hidden>
+        <h2 id="ob-s3-heading" class="sr-only">Health History</h2>
+        <div class="p-6 sm:p-8 space-y-9">
+
+          <fieldset>
+            <legend class="ob-section-title">Previous Conditions</legend>
+            <div class="ob-chips mt-4" data-group="conditions" data-options='["Hypertension","Asthma","Diabetes","Allergies"]' data-allow-other="true"></div>
+          </fieldset>
+
+          <div>
+            <div class="flex items-center justify-between gap-4">
+              <h3 class="ob-section-title" id="ob-surgeries-heading">Surgeries</h3>
+              <button type="button" id="ob-add-surgery" class="ob-link">
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+                Add Surgery
+              </button>
+            </div>
+            <ul id="ob-surgeries" class="mt-4 space-y-3" aria-labelledby="ob-surgeries-heading"></ul>
+            <p id="ob-surgeries-empty" class="mt-3 text-sm text-ob-subtle" hidden>No surgeries added. Use “Add Surgery” if you've had any procedures.</p>
+          </div>
+
+          <fieldset>
+            <legend class="ob-section-title">Vaccinations</legend>
+            <ul id="ob-vaccines" class="ob-vaccines mt-4"></ul>
+          </fieldset>
+
+          <fieldset>
+            <legend class="ob-section-title">Chronic Diseases</legend>
+            <div class="ob-chips mt-4" data-group="chronic" data-options='["Arthritis","Asthma","Cancer"]' data-allow-other="true" data-no-none="true"></div>
+          </fieldset>
+
+          <fieldset>
+            <legend class="ob-section-title">Genetic Conditions</legend>
+            <div class="ob-chips mt-4" data-group="genetic" data-options='["Cystic Fibrosis","Sickle Cell Trait"]' data-allow-other="true" data-no-none="true"></div>
+          </fieldset>
+        </div>
+
+        <div class="ob-card-footer justify-between">
+          <button type="button" class="ob-btn-text" data-action="prev">Back</button>
+          <button type="button" class="ob-btn-primary" data-action="next-3">Continue to Sync</button>
+        </div>
+      </section>
+
+      <!-- ================= STEP 4: SYNC YOUR WEARABLE (Figma: Sync Your Wearable – Step 4) ================= -->
+      <section data-panel="4" class="ob-card max-w-[720px]" aria-labelledby="ob-s4-heading" hidden>
+        <div class="p-6 sm:p-8">
+          <h2 id="ob-s4-heading" class="text-base font-semibold text-ob-ink">Choose the devices you use</h2>
+          <p class="mt-1 text-sm text-ob-muted">Pick any that apply. You can change this later in Settings.</p>
+          <ul id="ob-devices" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3"></ul>
+          <p class="ob-device-note mt-5">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+            <span>Browsers can't read health data from these devices directly. You'll finish pairing in the Prevntiv mobile app, which isn't part of this web build yet.</span>
+          </p>
+        </div>
+        <div class="ob-card-footer justify-between">
+          <button type="button" class="ob-btn-text" data-action="skip-sync">Skip for now</button>
+          <button type="button" class="ob-btn-primary" data-action="finish">Continue</button>
+        </div>
+      </section>
+
+      <!-- ================= DONE: YOUR PREVNTIV ID (Figma: Success – Your Prevntiv ID / Setup Complete) ================= -->
+      <section data-panel="5" class="max-w-[440px] mx-auto pt-10 sm:pt-14 text-center" aria-labelledby="ob-s5-heading" hidden>
+        <h2 id="ob-s5-heading" class="text-[28px] sm:text-[32px] font-bold tracking-tight text-ob-ink">You're all set!</h2>
+        <p class="mt-1.5 text-[15px] text-ob-muted">Your Prevntiv ID is ready to use.</p>
+
+        <div class="ob-card mt-7 p-6 sm:p-7 text-center ob-id-card">
+          <span id="ob-id-avatar" class="mx-auto grid place-items-center w-16 h-16 rounded-full bg-ob-healthy text-ob-on-healthy text-xl font-semibold" aria-hidden="true"></span>
+          <p id="ob-id-name" class="mt-3 text-lg font-semibold text-ob-ink"></p>
+          <p class="text-[13px] text-ob-subtle">Primary member</p>
+
+          <div class="mt-5 flex items-center justify-between gap-3 rounded-xl bg-ob-surface border border-ob-line px-4 py-3 text-left">
+            <div>
+              <p class="ob-label-caps !mb-0.5">Prevntiv ID</p>
+              <p id="ob-id-value" class="font-mono text-lg font-semibold tracking-wide text-ob-primary"></p>
+            </div>
+            <button type="button" id="ob-id-copy" class="ob-icon-btn !text-ob-primary" aria-label="Copy Prevntiv ID">
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+
+          <figure class="mt-5">
+            <div id="ob-id-qr" class="mx-auto w-[172px] h-[172px] grid place-items-center rounded-xl border border-ob-line bg-white p-3"></div>
+            <figcaption class="mt-3 text-[13px] text-ob-muted">Show this QR code to any professional in the Prevntiv network.</figcaption>
+          </figure>
+        </div>
+
+        <div class="mt-4 grid grid-cols-2 gap-3">
+          <button type="button" id="ob-id-save" class="ob-btn-secondary">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            Save ID
+          </button>
+          <button type="button" id="ob-id-share" class="ob-btn-secondary">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg>
+            Share
+          </button>
+        </div>
+        <a href="index.html#dashboard" class="ob-btn-primary w-full mt-4 !h-12">
+          Go to My Dashboard
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </a>
+      </section>
+    </form>
+  </main>
+
+  <div id="ob-toast" class="ob-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- QR code for the Prevntiv ID (MIT, kazuhikoarase/qrcode-generator) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>
+  <script src="js/onboarding.js" defer></script>
+</body>
+</html>

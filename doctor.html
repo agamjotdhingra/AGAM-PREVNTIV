@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prevntiv | Doctor</title>
+  <link rel="icon" type="image/png" href="assets/logo_transparent.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#029C6B', dark: '#017A53', light: '#EDFAF5', mint: '#E8F8F2' },
+            canvas: '#F2F2F2',
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          maxWidth: { admin: '1280px' },
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="stylesheet" href="css/doctor.css">
+</head>
+<body class="bg-canvas text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg focus:shadow">Skip to content</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="bg-white border-b border-slate-200/70 sticky top-0 z-30">
+    <div class="max-w-admin mx-auto px-4 sm:px-8 min-h-16 flex flex-wrap md:flex-nowrap items-center gap-x-6 pt-3 md:pt-0">
+      <a href="#queue" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand" aria-label="Prevntiv doctor home">
+        <img src="assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+      </a>
+
+      <nav class="adm-nav order-last md:order-none w-full md:w-auto md:flex-1 md:justify-center min-w-0 py-2 md:py-0 -mx-1 md:mx-0" aria-label="Doctor">
+        <a href="#queue" class="adm-nav-link" data-nav="queue">Queue</a>
+        <a href="#patients" class="adm-nav-link" data-nav="patients">Patients</a>
+        <a href="#chat" class="adm-nav-link" data-nav="chat">Messages <span class="dr-count" id="nav-unread" hidden></span></a>
+        <a href="#prescribe" class="adm-nav-link" data-nav="prescribe">Prescribe</a>
+      </nav>
+
+      <div class="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
+        <button type="button" class="adm-icon-btn" aria-label="Notifications" data-unbuilt="Doctor notifications">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
+        <a href="#profile" class="dr-me" data-nav="profile" aria-label="Your profile">
+          <span class="text-right leading-tight hidden sm:block">
+            <span class="block text-[13px] font-semibold text-slate-800" data-doctor-name></span>
+            <span class="block text-[10.5px] font-semibold tracking-wider uppercase text-brand">On duty</span>
+          </span>
+          <span class="dr-avatar" data-doctor-initials aria-hidden="true"></span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-1 w-full max-w-admin mx-auto px-4 sm:px-8 pt-8 pb-12" tabindex="-1">
+
+    <!-- ================= PRIORITY QUEUE (Figma: Priority Queue – Standardized & Refined) ================= -->
+    <section data-view="queue" aria-labelledby="queue-title" hidden>
+      <h1 id="queue-title" class="adm-title adm-title--lg" tabindex="-1">Priority <span><em>Queue</em></span></h1>
+      <p class="mt-1 text-sm text-slate-500">Today's consultations, ordered by medical urgency.</p>
+      <div class="mt-6" id="queue-table"></div>
+    </section>
+
+    <!-- ================= MY PATIENTS (Figma: Doctor Patient Registry) ================= -->
+    <section data-view="patients" aria-labelledby="patients-title" hidden>
+      <h1 id="patients-title" class="adm-title adm-title--lg" tabindex="-1">My <span>Patients</span></h1>
+      <p class="mt-1 text-sm text-slate-500">Manage and monitor patient health records.</p>
+      <div class="mt-6" id="patients-table"></div>
+    </section>
+
+    <!-- ================= MESSAGES (Figma: Doctor Consultation Chat) ================= -->
+    <section data-view="chat" aria-labelledby="chat-title" hidden>
+      <h1 id="chat-title" class="sr-only" tabindex="-1">Messages</h1>
+      <div class="dr-chat">
+        <aside class="dr-chat-list adm-card" aria-label="Conversations">
+          <div class="px-5 pt-5 pb-3">
+            <h2 class="text-[22px] font-medium">Messages</h2>
+            <label class="adm-search !max-w-none mt-3">
+              <span class="sr-only">Search conversations</span>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="thread-search" placeholder="Search patients…" autocomplete="off">
+            </label>
+          </div>
+          <ul id="thread-list" class="dr-thread-list"></ul>
+        </aside>
+
+        <div class="dr-chat-main adm-card" id="chat-main"></div>
+      </div>
+    </section>
+
+    <!-- ================= PRESCRIBE (Figma: Create Prescription + Create Nutrition Prescription) ================= -->
+    <section data-view="prescribe" aria-labelledby="rx-title" hidden>
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="adm-label-caps !text-brand">Clinical care</p>
+          <h1 id="rx-title" class="adm-title adm-title--lg mt-1" tabindex="-1">Create <span>Prescription</span></h1>
+          <p class="mt-1 text-sm text-slate-500">Issue a new prescription for your patient.</p>
+        </div>
+        <div class="adm-segment" role="group" aria-label="Prescription type">
+          <button type="button" data-rx-type="medical" aria-pressed="true">Medical</button>
+          <button type="button" data-rx-type="nutrition" aria-pressed="false">Nutrition</button>
+        </div>
+      </div>
+
+      <form id="rx-form" class="mt-6 space-y-6" novalidate>
+        <div id="rx-body" class="space-y-6"></div>
+        <div class="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
+          <button type="button" class="adm-btn-outline justify-center" id="rx-reset">Clear form</button>
+          <button type="submit" class="adm-btn-primary justify-center">
+            Issue prescription
+            <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </form>
+
+      <div id="rx-done" hidden></div>
+    </section>
+
+    <!-- ================= PROFILE (Figma: Doctor Profile) ================= -->
+    <section data-view="profile" aria-labelledby="profile-title" hidden>
+      <h1 id="profile-title" class="adm-title adm-title--lg" tabindex="-1">Doctor <span>Profile</span></h1>
+      <div class="mt-6 grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
+        <aside class="adm-card p-6 text-center lg:sticky lg:top-24">
+          <span class="dr-avatar dr-avatar--xl mx-auto" data-doctor-initials aria-hidden="true"></span>
+          <p class="mt-4 text-lg font-semibold" data-doctor-name></p>
+          <p class="text-sm font-medium text-brand" data-doctor-title></p>
+          <p class="text-xs text-slate-500 mt-0.5" data-doctor-years></p>
+          <dl class="mt-5 pt-5 border-t border-slate-100 grid grid-cols-2 gap-2">
+            <div><dd class="text-2xl font-semibold tabular-nums" id="stat-patients"></dd><dt class="text-xs text-slate-500">Total patients</dt></div>
+            <div><dd class="text-2xl font-semibold tabular-nums" id="stat-consults"></dd><dt class="text-xs text-slate-500">Consultations</dt></div>
+          </dl>
+        </aside>
+
+        <form id="profile-form" class="adm-card p-6 sm:p-8" novalidate></form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white border-t border-slate-200/70">
+    <div class="max-w-admin mx-auto px-4 sm:px-8 py-5 flex flex-col md:flex-row items-center gap-3 md:gap-6 text-xs text-slate-500">
+      <span class="text-base font-semibold text-brand">Prevntiv</span>
+      <span class="md:mx-auto">© <span id="dr-year">2026</span> Prevntiv India. All rights reserved.</span>
+      <a href="mailto:support@prevntiv.com" class="adm-link !text-xs">Contact support</a>
+    </div>
+  </footer>
+
+  <!-- Patient record drawer -->
+  <div class="adm-scrim" id="adm-scrim" hidden></div>
+  <aside class="adm-drawer" id="adm-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="flex items-center justify-between px-6 h-16 border-b border-slate-100">
+      <h2 id="drawer-title" class="text-base font-semibold"></h2>
+      <button type="button" class="adm-icon-btn" data-close-drawer aria-label="Close details">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <dl class="p-6 space-y-4" id="drawer-body"></dl>
+    <div class="px-6 pb-6" id="drawer-actions"></div>
+  </aside>
+
+  <div class="adm-toasts" id="adm-toasts" aria-live="polite"></div>
+
+  <script src="js/admin-ui.js"></script>
+  <script src="js/doctor-data.js"></script>
+  <script src="js/doctor.js"></script>
+</body>
+</html>

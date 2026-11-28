@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prevntiv | Professional access</title>
+  <link rel="icon" type="image/png" href="assets/logo_transparent.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pa: {
+              primary: '#006C49', container: '#00855A', surface: '#F4FBF4', mint: '#E6F4EC',
+              outline: '#C3CAC3', line: '#DDE4DD', ink: '#191C1A', muted: '#404943', subtle: '#6F7970',
+            }
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/join.css">
+</head>
+<body class="pa-bg text-pa-ink font-sans antialiased min-h-screen flex flex-col">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg">Skip to content</a>
+
+  <!-- Top bar (Figma: Professional Onboarding – Under Review header) -->
+  <header class="pa-noprint">
+    <div class="max-w-[1200px] mx-auto h-16 px-5 sm:px-8 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pa-primary" aria-label="Prevntiv home">
+        <img src="assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+        <span class="h-5 w-px bg-pa-outline" aria-hidden="true"></span>
+        <span class="text-sm font-medium text-pa-muted" data-portal-name>Clinical Portal</span>
+      </a>
+      <p id="pa-secure" class="hidden sm:flex items-center gap-2 text-[13px] text-pa-muted" hidden>
+        Secure enrollment
+        <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </p>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="flex-1 px-4 pb-16 pt-6 sm:pt-10 outline-none">
+
+    <!-- ===================== SIGN IN (Figma: Professional Login ×3) ===================== -->
+    <section data-view="login" hidden aria-labelledby="login-title">
+      <form id="login-form" class="pa-card max-w-[440px] p-6 sm:p-8" novalidate>
+        <div class="text-center">
+          <h1 id="login-title" tabindex="-1" class="text-2xl font-semibold tracking-tight">Welcome back</h1>
+          <p class="mt-1.5 text-sm text-pa-muted">Sign in to the <span data-portal-name>Clinical Portal</span>.</p>
+        </div>
+
+        <div class="mt-7">
+          <label for="login-id" class="pa-label-caps">Email or mobile number</label>
+          <div class="pa-affix">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <input id="login-id" name="identifier" class="pa-input" autocomplete="username" placeholder="Enter your email or mobile" aria-describedby="login-id-error">
+          </div>
+          <p id="login-id-error" class="pa-error" role="alert"></p>
+        </div>
+
+        <div class="mt-5" id="login-password-group">
+          <div class="flex items-center justify-between">
+            <label for="login-password" class="pa-label-caps">Password</label>
+            <button type="button" id="login-forgot" class="pa-link text-[13px] mb-2">Forgot password?</button>
+          </div>
+          <div class="pa-affix">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input id="login-password" name="password" type="password" class="pa-input has-trail" autocomplete="current-password" placeholder="Enter your password" aria-describedby="login-password-error">
+            <button type="button" id="login-reveal" class="pa-trail" aria-label="Show password" aria-pressed="false">
+              <svg data-eye="show" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg data-eye="hide" hidden aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 4.2A10 10 0 0 1 12 4c6.5 0 10 8 10 8a17 17 0 0 1-2.2 3.2M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6M3 3l18 18M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
+            </button>
+          </div>
+          <p id="login-password-error" class="pa-error" role="alert"></p>
+        </div>
+
+        <div class="mt-5 flex items-center justify-between">
+          <label for="login-otp" class="text-sm text-pa-muted cursor-pointer">Sign in with OTP instead</label>
+          <span class="pa-switch"><input id="login-otp" type="checkbox" role="switch"><span></span></span>
+        </div>
+
+        <div id="login-notice" class="pa-note pa-note--warn mt-5" role="status" hidden></div>
+
+        <button type="submit" id="login-submit" class="pa-btn pa-btn--block mt-6">
+          <span>Log in</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-pa-muted">New here? <a href="#apply" class="pa-link">Apply for access</a></p>
+
+      <nav class="mt-8 flex flex-col items-center gap-2 pa-noprint" aria-label="Choose a portal">
+        <span class="text-xs text-pa-subtle">Signing in as</span>
+        <div class="pa-portals" id="portal-switch">
+          <a href="join.html?portal=clinical#login" data-portal-link="clinical">Clinician</a>
+          <a href="join.html?portal=hospital#login" data-portal-link="hospital">Hospital</a>
+          <a href="join.html?portal=lab#login" data-portal-link="lab">Lab</a>
+        </div>
+      </nav>
+    </section>
+
+    <!-- ===================== PHONE (Figma: Phone Verification) ===================== -->
+    <section data-view="phone" hidden aria-labelledby="phone-title">
+      <form id="phone-form" class="pa-card max-w-[440px] p-6 sm:p-8" novalidate>
+        <div class="text-center">
+          <span class="mx-auto grid place-items-center w-12 h-12 rounded-full bg-pa-mint text-pa-primary">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+          </span>
+          <h1 id="phone-title" tabindex="-1" class="mt-4 text-2xl font-semibold tracking-tight">Verify your number</h1>
+          <p class="mt-1.5 text-sm text-pa-muted" id="phone-sub">We'll send a code to confirm your identity.</p>
+        </div>
+
+        <div class="mt-7">
+          <label for="phone-number" class="pa-label-caps">Phone number</label>
+          <div class="pa-phone" id="phone-box">
+            <select id="phone-cc" aria-label="Country code">
+              <option value="+91">IN +91</option>
+              <option value="+1">US +1</option>
+              <option value="+44">UK +44</option>
+              <option value="+971">AE +971</option>
+              <option value="+65">SG +65</option>
+            </select>
+            <input id="phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" aria-describedby="phone-error">
+          </div>
+          <p id="phone-error" class="pa-error" role="alert"></p>
+        </div>
+
+        <button type="submit" class="pa-btn pa-btn--block mt-6">Send OTP</button>
+        <p class="mt-4 text-center text-xs leading-relaxed text-pa-subtle">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
+      </form>
+      <p class="mt-6 text-center"><a href="#login" class="pa-btn-text">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to sign in</a></p>
+    </section>
+
+    <!-- ===================== OTP (Figma: OTP Verification – Enter Code) ===================== -->
+    <section data-view="otp" hidden aria-labelledby="otp-title">
+      <form id="otp-form" class="pa-card max-w-[440px] p-6 sm:p-8" novalidate>
+        <div class="text-center">
+          <span class="mx-auto grid place-items-center w-12 h-12 rounded-full bg-pa-mint text-pa-primary">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <h1 id="otp-title" tabindex="-1" class="mt-4 text-2xl font-semibold tracking-tight">Enter the code</h1>
+          <p class="mt-1.5 text-sm text-pa-muted">We sent a 6-digit code to <strong class="font-semibold text-pa-ink whitespace-nowrap" id="otp-phone">your mobile</strong>.
+            <a href="#phone" class="pa-link whitespace-nowrap">Change</a></p>
+        </div>
+
+        <fieldset class="mt-7">
+          <legend class="sr-only">6-digit verification code</legend>
+          <div class="pa-otp" id="otp-boxes"></div>
+          <p id="otp-error" class="pa-error text-center" role="alert"></p>
+        </fieldset>
+
+        <p class="mt-4 text-center text-sm text-pa-muted" aria-live="polite">
+          <span id="otp-timer">Resend code in 00:30</span>
+          <button type="button" id="otp-resend" class="pa-link" hidden>Resend code</button>
+        </p>
+
+        <button type="submit" class="pa-btn pa-btn--block mt-6">
+          Verify &amp; continue
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+
+        <p class="pa-note pa-note--info mt-5 text-[12.5px]">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>SMS delivery isn't connected in this build, so no code is sent. Any 6 digits will continue.</span>
+        </p>
+      </form>
+    </section>
+
+    <!-- ===================== APPLICATION STEPS (Figma: Sign Up / Hospital Details / Verification) ===================== -->
+    <section data-view="details documents" hidden aria-labelledby="apply-title">
+      <div class="max-w-[640px] mx-auto">
+        <button type="button" id="apply-back" class="pa-btn-text -ml-2 pa-noprint">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span id="apply-back-label">Back</span>
+        </button>
+      </div>
+
+      <div class="pa-card max-w-[640px] mt-2">
+        <div class="px-6 sm:px-10 pt-7 sm:pt-9">
+          <h1 id="apply-title" tabindex="-1" class="text-[26px] sm:text-[28px] font-semibold tracking-tight">Create professional account</h1>
+          <p id="apply-sub" class="mt-1.5 text-[14.5px] text-pa-muted">Join our network to manage patients and appointments.</p>
+          <ol class="pa-stepper mt-7" id="apply-stepper" aria-label="Application progress"></ol>
+        </div>
+
+        <!-- Step 1 -->
+        <form id="details-form" data-step-panel="details" class="px-6 sm:px-10 pb-7 sm:pb-9" novalidate>
+          <div id="details-fields" class="mt-7 grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-5"></div>
+          <div class="mt-8 pt-6 border-t border-pa-line flex justify-end">
+            <button type="submit" class="pa-btn">
+              Continue
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </form>
+
+        <!-- Step 2 -->
+        <form id="docs-form" data-step-panel="documents" class="px-6 sm:px-10 pb-7 sm:pb-9" novalidate hidden>
+          <div class="mt-7">
+            <h2 class="text-lg font-semibold" id="docs-title">Upload credentials</h2>
+            <p class="mt-1 text-sm text-pa-muted" id="docs-sub"></p>
+          </div>
+          <div id="docs-license" class="mt-6"></div>
+          <div id="docs-fields" class="mt-6 grid grid-cols-1 gap-5"></div>
+          <div class="mt-8 pt-6 border-t border-pa-line flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3">
+            <a href="#details" class="pa-btn-text justify-center">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              Back
+            </a>
+            <button type="submit" class="pa-btn" id="docs-submit">Submit for review</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================== UNDER REVIEW (Figma: Under Review / Application Submitted) ===================== -->
+    <section data-view="review" hidden aria-labelledby="review-title">
+      <div class="pa-card max-w-[600px] px-6 sm:px-10 py-8 sm:py-10">
+        <ol class="pa-stepper pa-noprint" id="review-stepper" aria-label="Application progress"></ol>
+
+        <div class="mt-9 text-center">
+          <span class="mx-auto grid place-items-center w-16 h-16 rounded-full bg-pa-primary text-white">
+            <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12M6 22h12M7 2v4a5 5 0 0 0 10 0V2M7 22v-4a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <p class="mt-5"><span class="pa-badge pa-badge--pending">Status: Pending review</span></p>
+          <h1 id="review-title" tabindex="-1" class="mt-4 text-[26px] sm:text-[28px] font-semibold tracking-tight">Application submitted</h1>
+          <p class="mt-2 text-[14.5px] leading-relaxed text-pa-muted max-w-[440px] mx-auto" id="review-lead"></p>
+        </div>
+
+        <dl class="mt-7 grid grid-cols-1 min-[400px]:grid-cols-2 gap-px rounded-xl overflow-hidden border border-pa-line bg-pa-line text-sm">
+          <div class="bg-white px-4 py-3"><dt class="text-xs text-pa-subtle">Reference</dt><dd class="mt-0.5 font-semibold tabular-nums whitespace-nowrap" id="review-ref">—</dd></div>
+          <div class="bg-white px-4 py-3"><dt class="text-xs text-pa-subtle">Submitted</dt><dd class="mt-0.5 font-semibold" id="review-date">—</dd></div>
+          <div class="bg-white px-4 py-3 min-[400px]:col-span-2"><dt class="text-xs text-pa-subtle" id="review-who-label">Applicant</dt><dd class="mt-0.5 font-semibold break-words" id="review-who">—</dd></div>
+          <div class="bg-white px-4 py-3 min-[400px]:col-span-2"><dt class="text-xs text-pa-subtle">Documents</dt><dd class="mt-0.5 font-medium text-pa-muted" id="review-docs">—</dd></div>
+        </dl>
+
+        <div class="pa-note pa-note--info mt-5">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-pa-primary"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          <div>
+            <p class="font-semibold text-pa-ink">What happens next?</p>
+            <p class="mt-0.5" id="review-next"></p>
+          </div>
+        </div>
+
+        <div class="mt-7 flex flex-col sm:flex-row gap-3 pa-noprint">
+          <a href="index.html" class="pa-btn sm:flex-1">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg>
+            Return to homepage
+          </a>
+          <button type="button" id="review-download" class="pa-btn pa-btn--outline sm:flex-1">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+            Download copy
+          </button>
+        </div>
+      </div>
+      <p class="mt-6 text-center text-sm text-pa-muted pa-noprint">Need to update your submission? <a href="mailto:support@prevntiv.com" class="pa-link">Contact support</a></p>
+    </section>
+  </main>
+
+  <div id="pa-toast" class="pa-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/pa-verify.js"></script>
+  <script src="js/join.js"></script>
+</body>
+</html>

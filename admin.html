@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prevntiv | Platform Admin</title>
+  <link rel="icon" type="image/png" href="assets/logo_transparent.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Same Tailwind CDN + brand palette as index.html -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#029C6B', dark: '#017A53', light: '#EDFAF5', mint: '#E8F8F2' },
+            canvas: '#F2F2F2',
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          maxWidth: { admin: '1280px' },
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-canvas text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg focus:shadow">Skip to content</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="bg-white border-b border-slate-200/70 sticky top-0 z-30">
+    <div class="max-w-admin mx-auto px-4 sm:px-8 min-h-16 flex flex-wrap md:flex-nowrap items-center gap-x-6 pt-3 md:pt-0">
+      <a href="#dashboard" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand" aria-label="Prevntiv admin home">
+        <img src="assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+      </a>
+
+      <nav class="adm-nav order-last md:order-none w-full md:w-auto md:flex-1 min-w-0 py-2 md:py-0 -mx-1 md:mx-0" aria-label="Admin">
+        <a href="#dashboard" class="adm-nav-link" data-nav="dashboard">Dashboard</a>
+        <div class="relative" data-menu>
+          <button type="button" class="adm-nav-link" data-nav="entities" aria-haspopup="true" aria-expanded="false" aria-controls="adm-entities-menu">
+            Entities
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="adm-entities-menu" class="adm-menu" role="menu" hidden>
+            <a role="menuitem" href="#verifications" class="adm-menu-item">Pending Verifications <span class="adm-count" data-count="verifications"></span></a>
+            <a role="menuitem" href="#patients" class="adm-menu-item">Patient Registry</a>
+            <a role="menuitem" href="#doctors" class="adm-menu-item">Doctor Registry</a>
+            <a role="menuitem" href="#hospitals" class="adm-menu-item">Hospital Registry</a>
+            <a role="menuitem" href="#labs" class="adm-menu-item">Lab Registry</a>
+          </div>
+        </div>
+        <button type="button" class="adm-nav-link" data-unbuilt="Audits">Audits</button>
+        <button type="button" class="adm-nav-link" data-unbuilt="Analytics">Analytics</button>
+        <button type="button" class="adm-nav-link" data-unbuilt="Settings">Settings</button>
+      </nav>
+
+      <div class="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
+        <a href="#notifications" class="adm-icon-btn relative" data-nav="notifications" aria-label="Notifications">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="adm-badge" data-count="notifications" hidden></span>
+        </a>
+        <button type="button" class="adm-icon-btn" aria-label="Help" data-unbuilt="Help centre">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </button>
+        <button type="button" class="adm-icon-btn" aria-label="Account" data-unbuilt="Account settings">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-1 w-full max-w-admin mx-auto px-4 sm:px-8 pt-8 pb-12" tabindex="-1">
+
+    <!-- ================= VIEW: PLATFORM ADMIN DASHBOARD ================= -->
+    <section data-view="dashboard" aria-labelledby="dash-title">
+      <h1 id="dash-title" class="adm-title">Platform <span>Admin Dashboard</span></h1>
+
+      <!-- KPI cluster -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <article class="adm-card lg:col-span-4 p-6 sm:p-7 flex flex-col">
+          <div class="flex items-start justify-between">
+            <h2 class="text-sm text-slate-500">Pending Verifications</h2>
+            <svg aria-hidden="true" class="text-amber-500" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v4M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"/><circle cx="17" cy="17" r="4"/><path d="M17 15.5V17l1 1"/></svg>
+          </div>
+          <p class="mt-3 text-[56px] leading-none font-normal text-brand tabular-nums" data-kpi="pending">0</p>
+          <p class="mt-4 flex items-center gap-1.5 text-[13px] font-medium text-red-700" data-pending-note>
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/></svg>
+            Requires immediate review
+          </p>
+          <a href="#verifications" class="adm-btn-primary mt-6 self-start">Review Now</a>
+        </article>
+
+        <div class="lg:col-span-8 grid grid-cols-2 md:grid-cols-4 gap-4 lg:gap-6">
+          <article class="adm-card adm-kpi"><h2>Total Patients</h2><p data-kpi="totalPatients"></p></article>
+          <article class="adm-card adm-kpi"><h2>Total Doctors</h2><p data-kpi="totalDoctors"></p></article>
+          <article class="adm-card adm-kpi"><h2>Total Labs</h2><p data-kpi="totalLabs"></p></article>
+          <article class="adm-card adm-kpi"><h2>Total Hospitals</h2><p data-kpi="totalHospitals"></p></article>
+          <div class="col-span-2 md:col-span-4 grid grid-cols-2 md:grid-cols-3 gap-4 lg:gap-6">
+            <article class="adm-card adm-kpi"><h2>Critical Patients</h2><p class="!text-red-700" data-kpi="criticalPatients"></p></article>
+            <article class="adm-card adm-kpi"><h2>Today's Appointments</h2><p data-kpi="todaysAppointments"></p></article>
+            <article class="adm-card adm-kpi col-span-2 md:col-span-1"><h2>Total Reports</h2><p data-kpi="totalReports"></p></article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Regional operations -->
+      <article class="adm-card mt-6 p-6" aria-labelledby="regional-title">
+        <div class="flex items-center justify-between gap-4">
+          <h2 id="regional-title" class="adm-card-title">Regional Operations</h2>
+          <button type="button" class="adm-link" id="download-regional">Download Report</button>
+        </div>
+        <div class="adm-table-wrap mt-4">
+          <table class="adm-table adm-table--plain">
+            <thead><tr><th scope="col">State/Region</th><th scope="col">Total Patients</th><th scope="col">Hospitals</th><th scope="col">Labs</th><th scope="col">Active Doctors</th></tr></thead>
+            <tbody id="regional-body"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- Performance + Efficiency -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <article class="adm-card lg:col-span-8 p-6" aria-labelledby="perf-title">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="perf-title" class="adm-card-title">System Performance Trends</h2>
+            <span class="adm-pill adm-pill--mint" id="perf-summary"></span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mt-5">
+            <div>
+              <h3 class="adm-subtitle">Appointment Volume (Last 6 Months)</h3>
+              <div class="adm-bars mt-4" id="volume-chart" role="img"></div>
+            </div>
+            <div>
+              <h3 class="adm-subtitle">Verification Turnaround Time (Avg. Hours)</h3>
+              <ul class="mt-4 space-y-4" id="turnaround-list"></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="lg:col-span-4 rounded-xl bg-brand text-white p-7 flex flex-col justify-center shadow-sm" aria-labelledby="eff-title">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/></svg>
+          <h2 id="eff-title" class="mt-4 text-xl font-medium">Efficiency Peak</h2>
+          <p class="mt-2 text-sm leading-relaxed text-white/85">System processing speed has increased by 12% this quarter due to automated lab verification workflows.</p>
+          <button type="button" class="adm-btn-inverse mt-5 self-start" data-unbuilt="Analytics insights">View Insights</button>
+        </article>
+      </div>
+
+      <!-- Audit trail + Risk distribution -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <article class="adm-card lg:col-span-8 p-6" aria-labelledby="audit-title">
+          <div class="flex items-center justify-between gap-4">
+            <h2 id="audit-title" class="adm-card-title">EHR Access Audit Trail</h2>
+            <button type="button" class="adm-link" data-unbuilt="Full audit log">View All</button>
+          </div>
+          <div class="adm-table-wrap mt-4">
+            <table class="adm-table adm-table--plain">
+              <thead><tr><th scope="col">Time</th><th scope="col">Operator</th><th scope="col">Role</th><th scope="col">Patient</th><th scope="col">Action</th></tr></thead>
+              <tbody id="audit-body"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <article class="adm-card lg:col-span-4 p-6 flex flex-col" aria-labelledby="risk-title">
+          <h2 id="risk-title" class="adm-card-title">Patient Risk Distribution</h2>
+          <div class="relative mx-auto my-6 w-[168px] h-[168px]">
+            <svg id="risk-donut" viewBox="0 0 120 120" class="w-full h-full -rotate-90" role="img"></svg>
+            <div class="absolute inset-0 grid place-items-center text-center pointer-events-none">
+              <div><p class="text-xs text-slate-500">Total</p><p class="text-xl font-bold tabular-nums" data-kpi="totalPatients"></p></div>
+            </div>
+          </div>
+          <ul class="grid grid-cols-2 gap-x-4 gap-y-2 mt-auto" id="risk-legend"></ul>
+        </article>
+      </div>
+
+      <!-- Activity feed -->
+      <article class="adm-card mt-6 p-6" aria-labelledby="feed-title">
+        <h2 id="feed-title" class="adm-card-title">Recent Activity Feed</h2>
+        <ol class="mt-4 divide-y divide-slate-100" id="activity-feed"></ol>
+      </article>
+    </section>
+
+    <!-- ================= VIEW: REGISTRIES / VERIFICATIONS / NOTIFICATIONS (shared shell) ================= -->
+    <section data-view="registry" aria-labelledby="reg-title" hidden>
+      <div class="flex flex-wrap items-end justify-between gap-4" id="reg-head">
+        <div>
+          <h1 id="reg-title" class="adm-title"></h1>
+          <p id="reg-subtitle" class="mt-1 text-sm text-slate-500"></p>
+        </div>
+        <div id="reg-head-action"></div>
+      </div>
+
+      <!-- Table card is rendered by AdminUI.mountTable (js/admin-ui.js) -->
+      <div class="mt-6 scroll-mt-24" id="reg-table"></div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white border-t border-slate-200/70">
+    <div class="max-w-admin mx-auto px-4 sm:px-8 py-5 flex flex-col md:flex-row items-center gap-3 md:gap-6 text-xs text-slate-500">
+      <span class="text-base font-semibold text-brand">Prevntiv</span>
+      <span class="md:mx-auto">© 2026 Prevntiv India. All rights reserved.</span>
+      <nav class="flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="Legal">
+        <span>Privacy Policy</span><span>Terms of Service</span><span>Security Compliance</span><span>Support</span>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Detail drawer -->
+  <div class="adm-scrim" id="adm-scrim" hidden></div>
+  <aside class="adm-drawer" id="adm-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="flex items-center justify-between px-6 h-16 border-b border-slate-100">
+      <h2 id="drawer-title" class="text-base font-semibold"></h2>
+      <button type="button" class="adm-icon-btn" data-close-drawer aria-label="Close details">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <dl class="p-6 space-y-4" id="drawer-body"></dl>
+  </aside>
+
+  <!-- Confirm dialog -->
+  <dialog class="adm-dialog" id="adm-confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title" class="text-base font-semibold"></h2>
+      <p id="confirm-body" class="mt-2 text-sm text-slate-600"></p>
+      <label for="confirm-reason" class="block mt-4 text-xs font-medium text-slate-600">Reason (shared with the applicant)</label>
+      <textarea id="confirm-reason" rows="3" class="adm-textarea mt-1.5" placeholder="e.g. Licence number could not be verified"></textarea>
+      <div class="mt-5 flex justify-end gap-2">
+        <button value="cancel" class="adm-btn-outline">Cancel</button>
+        <button value="confirm" class="adm-btn-danger" id="confirm-ok">Reject</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Toasts -->
+  <div class="adm-toasts" id="adm-toasts" aria-live="polite"></div>
+
+  <script src="js/admin-ui.js"></script>
+  <script src="js/admin-data.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

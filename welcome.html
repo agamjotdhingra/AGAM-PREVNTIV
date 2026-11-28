@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prevntiv | Health, without the heavy lifting</title>
+  <link rel="icon" type="image/png" href="assets/logo_transparent.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            pa: {
+              primary: '#006C49', container: '#00855A', surface: '#F4FBF4', mint: '#E6F4EC',
+              outline: '#C3CAC3', line: '#DDE4DD', ink: '#191C1A', muted: '#404943', subtle: '#6F7970',
+            }
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/join.css">
+  <link rel="stylesheet" href="css/welcome.css">
+</head>
+<body class="pa-bg text-pa-ink font-sans antialiased min-h-screen flex flex-col">
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg">Skip to content</a>
+
+  <header>
+    <div class="max-w-[1200px] mx-auto h-16 px-5 sm:px-8 flex items-center justify-between gap-4">
+      <a href="#welcome" class="flex items-center rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pa-primary" aria-label="Prevntiv home">
+        <img src="assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+      </a>
+      <a href="#role" data-hide-on="role" class="text-sm font-semibold text-pa-primary rounded px-2 py-1 hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-pa-primary">Log in</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1" class="flex-1 outline-none">
+
+    <!-- ===================== WELCOME (Figma: Welcome to Prevntiv) ===================== -->
+    <section data-view="welcome" hidden aria-labelledby="welcome-title" class="px-5 sm:px-8">
+      <div class="max-w-[1200px] mx-auto min-h-[calc(100vh-9rem)] grid lg:grid-cols-[1fr_1.05fr] items-center gap-12 lg:gap-16 py-10 lg:py-6">
+        <div class="max-w-[540px]">
+          <h1 id="welcome-title" tabindex="-1" class="text-[40px] sm:text-[52px] leading-[1.05] font-bold tracking-tight">Health, without the heavy&nbsp;lifting.</h1>
+          <p class="mt-5 text-[17px] leading-relaxed text-pa-muted">Prevntiv quietly connects patients, preventive-care professionals, hospitals and labs, so staying healthy feels less like a chore and more like a calm background process.</p>
+          <div class="mt-8 flex flex-col sm:flex-row gap-3">
+            <a href="#role?start" class="pa-btn !rounded-full !h-12 !px-7">Get started</a>
+            <a href="#role" class="pa-btn pa-btn--outline !rounded-full !h-12 !px-6">Already have an account? Log in</a>
+          </div>
+          <p class="mt-6 flex items-center gap-2 text-[13px] text-pa-subtle">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Your records are shared only with the people you allow.
+          </p>
+        </div>
+
+        <!-- Decorative product preview (Figma hero mock-up), built from the app's own components -->
+        <div class="wl-hero" aria-hidden="true">
+          <div class="wl-hero-window">
+            <div class="wl-hero-bar"><span></span><span></span><span></span></div>
+            <div class="wl-hero-body">
+              <div class="wl-orb"></div>
+              <div class="wl-chip wl-chip--a">
+                <span class="wl-chip-dot"></span>
+                <span><span class="block text-[11px] text-pa-subtle">Vitals sync</span><span class="block text-sm font-semibold">Optimal</span></span>
+              </div>
+              <div class="wl-chip wl-chip--b">
+                <span class="wl-chip-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>
+                </span>
+                <span><span class="block text-[11px] text-pa-subtle">Lab results</span><span class="block text-sm font-semibold">Ready</span></span>
+              </div>
+              <div class="wl-chip wl-chip--c">
+                <span class="wl-chip-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                </span>
+                <span><span class="block text-[11px] text-pa-subtle">Next check-up</span><span class="block text-sm font-semibold">Booked</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== SELECT YOUR ROLE (Figma: Select Your Role) ===================== -->
+    <section data-view="role" hidden aria-labelledby="role-title" class="px-5 sm:px-8 pt-4 pb-16">
+      <div class="max-w-[960px] mx-auto">
+        <a href="#welcome" class="pa-btn-text -ml-2">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Back
+        </a>
+        <div class="text-center mt-6 sm:mt-10">
+          <h1 id="role-title" tabindex="-1" class="text-[32px] sm:text-[40px] font-bold tracking-tight">Select your role</h1>
+          <p class="mt-2 text-[15px] text-pa-muted" id="role-sub">Choose how you'll use Prevntiv.</p>
+        </div>
+
+        <ul class="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" role="list">
+          <li><a class="wl-role" href="#phone" data-role="patient">
+            <span class="wl-role-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+            <span class="wl-role-title">Patient</span>
+            <span class="wl-role-text">See your health records and test results, and talk to your care team securely.</span>
+            <span class="wl-role-cta" data-role-cta>Continue <span aria-hidden="true">→</span></span>
+          </a></li>
+          <li><a class="wl-role" href="join.html?portal=clinical#login">
+            <span class="wl-role-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v6M9 14h6"/></svg></span>
+            <span class="wl-role-title">Professional</span>
+            <span class="wl-role-text">Manage patient care, review clinical data and coordinate with care teams.</span>
+            <span class="wl-role-cta">Provider login <span aria-hidden="true">→</span></span>
+          </a></li>
+          <li><a class="wl-role" href="join.html?portal=hospital#login">
+            <span class="wl-role-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M10 9h4M12 7v4M9 21v-5h6v5"/></svg></span>
+            <span class="wl-role-title">Hospital admin</span>
+            <span class="wl-role-text">Oversee facility operations, manage staff access and track compliance.</span>
+            <span class="wl-role-cta">Admin access <span aria-hidden="true">→</span></span>
+          </a></li>
+          <li><a class="wl-role" href="join.html?portal=lab#login">
+            <span class="wl-role-icon"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7 15h10"/></svg></span>
+            <span class="wl-role-title">Lab</span>
+            <span class="wl-role-text">Process orders, upload diagnostic results and manage lab integrations.</span>
+            <span class="wl-role-cta">Lab portal <span aria-hidden="true">→</span></span>
+          </a></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ===================== PATIENT PHONE (Figma: Phone Verification) ===================== -->
+    <section data-view="phone" hidden aria-labelledby="phone-title" class="px-4 pt-6 sm:pt-10 pb-16">
+      <form id="phone-form" class="pa-card max-w-[440px] p-6 sm:p-8" novalidate>
+        <div class="text-center">
+          <span class="mx-auto grid place-items-center w-12 h-12 rounded-full bg-pa-mint text-pa-primary">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+          </span>
+          <h1 id="phone-title" tabindex="-1" class="mt-4 text-2xl font-semibold tracking-tight">Verify your number</h1>
+          <p class="mt-1.5 text-sm text-pa-muted">We'll send a code to confirm it's you.</p>
+        </div>
+        <div class="mt-7">
+          <label for="phone-number" class="pa-label-caps">Phone number</label>
+          <div class="pa-phone" id="phone-box">
+            <select id="phone-cc" aria-label="Country code">
+              <option value="+91">IN +91</option>
+              <option value="+1">US +1</option>
+              <option value="+44">UK +44</option>
+              <option value="+971">AE +971</option>
+              <option value="+65">SG +65</option>
+            </select>
+            <input id="phone-number" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="98765 43210" aria-describedby="phone-error">
+          </div>
+          <p id="phone-error" class="pa-error" role="alert"></p>
+        </div>
+        <button type="submit" class="pa-btn pa-btn--block mt-6">Send OTP</button>
+        <p class="mt-4 text-center text-xs leading-relaxed text-pa-subtle">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
+      </form>
+      <p class="mt-6 text-center"><a href="#role" class="pa-btn-text">
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Choose a different role</a></p>
+    </section>
+
+    <!-- ===================== PATIENT OTP (Figma: OTP Verification – Enter Code) ===================== -->
+    <section data-view="otp" hidden aria-labelledby="otp-title" class="px-4 pt-6 sm:pt-10 pb-16">
+      <form id="otp-form" class="pa-card max-w-[440px] p-6 sm:p-8" novalidate>
+        <div class="text-center">
+          <span class="mx-auto grid place-items-center w-12 h-12 rounded-full bg-pa-mint text-pa-primary">
+            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <h1 id="otp-title" tabindex="-1" class="mt-4 text-2xl font-semibold tracking-tight">Enter the code</h1>
+          <p class="mt-1.5 text-sm text-pa-muted">We sent a 6-digit code to <strong class="font-semibold text-pa-ink whitespace-nowrap" id="otp-phone">your mobile</strong>.
+            <a href="#phone" class="pa-link whitespace-nowrap">Change</a></p>
+        </div>
+        <fieldset class="mt-7">
+          <legend class="sr-only">6-digit verification code</legend>
+          <div class="pa-otp" id="otp-boxes"></div>
+          <p id="otp-error" class="pa-error text-center" role="alert"></p>
+        </fieldset>
+        <p class="mt-4 text-center text-sm text-pa-muted" aria-live="polite">
+          <span id="otp-timer">Resend code in 00:30</span>
+          <button type="button" id="otp-resend" class="pa-link" hidden>Resend code</button>
+        </p>
+        <button type="submit" class="pa-btn pa-btn--block mt-6">
+          Verify &amp; continue
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+        <p class="pa-note pa-note--info mt-5 text-[12.5px]">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <span>SMS delivery isn't connected in this build, so no code is sent. Any 6 digits will continue.</span>
+        </p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="px-5 sm:px-8">
+    <div class="max-w-[1200px] mx-auto py-6 border-t border-pa-line flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between text-xs text-pa-subtle">
+      <p>© <span id="wl-year">2026</span> Prevntiv Health Ecosystem</p>
+      <a href="mailto:support@prevntiv.com" class="pa-link !font-medium">Support</a>
+    </div>
+  </footer>
+
+  <div id="pa-toast" class="pa-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/pa-verify.js"></script>
+  <script src="js/welcome.js"></script>
+</body>
+</html>

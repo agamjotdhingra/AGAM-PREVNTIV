@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prevntiv | Hospital Admin</title>
+  <link rel="icon" type="image/png" href="assets/logo_transparent.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { DEFAULT: '#029C6B', dark: '#017A53', light: '#EDFAF5', mint: '#E8F8F2' },
+            canvas: '#F2F2F2',
+          },
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          maxWidth: { admin: '1280px' },
+        }
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="bg-canvas text-slate-900 font-sans antialiased min-h-screen flex flex-col">
+
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg focus:shadow">Skip to content</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="bg-white border-b border-slate-200/70 sticky top-0 z-30 print:hidden">
+    <div class="max-w-admin mx-auto px-4 sm:px-8 min-h-16 flex flex-wrap md:flex-nowrap items-center gap-x-6 pt-3 md:pt-0">
+      <a href="#dashboard" class="shrink-0 rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand" aria-label="Prevntiv hospital admin home">
+        <img src="assets/logo_transparent.png" alt="Prevntiv" class="h-[22px] w-auto">
+      </a>
+
+      <nav class="adm-nav order-last md:order-none w-full md:w-auto md:flex-1 md:justify-center min-w-0 py-2 md:py-0 -mx-1 md:mx-0" aria-label="Hospital admin">
+        <a href="#dashboard" class="adm-nav-link" data-nav="dashboard">Dashboard</a>
+        <a href="#admissions" class="adm-nav-link" data-nav="admissions">Admissions</a>
+        <div class="relative" data-menu>
+          <button type="button" class="adm-nav-link" data-nav="wards" aria-haspopup="true" aria-expanded="false" aria-controls="hosp-wards-menu">
+            Wards &amp; Beds
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="hosp-wards-menu" class="adm-menu" role="menu" hidden>
+            <a role="menuitem" href="#wards" class="adm-menu-item">Ward Management</a>
+            <a role="menuitem" href="#beds" class="adm-menu-item">Bed Roster</a>
+          </div>
+        </div>
+        <a href="#staff" class="adm-nav-link" data-nav="staff">Staff</a>
+        <button type="button" class="adm-nav-link" data-unbuilt="Billing">Billing</button>
+      </nav>
+
+      <div class="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
+        <button type="button" class="adm-icon-btn" aria-label="Settings" data-unbuilt="Hospital settings">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button type="button" class="adm-icon-btn" aria-label="Help" data-unbuilt="Help centre">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </button>
+        <button type="button" class="adm-icon-btn relative" aria-label="Notifications" data-unbuilt="Hospital notifications">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-red-600 ring-2 ring-white" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="adm-icon-btn" aria-label="Account" data-unbuilt="Account settings">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.66V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.66"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="flex-1 w-full max-w-admin mx-auto px-4 sm:px-8 pt-8 pb-12" tabindex="-1">
+
+    <!-- ================= VIEW: COMMAND CENTER ================= -->
+    <section data-view="dashboard" aria-labelledby="cc-title" hidden>
+      <h1 id="cc-title" class="adm-title adm-title--lg"><strong>Command</strong> <span>Center</span></h1>
+      <p class="mt-1 text-sm text-slate-500">Overview of hospital operations for <span data-as-of></span></p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+        <article class="adm-card p-6 sm:p-7 flex flex-col justify-between" aria-labelledby="beds-kpi">
+          <div>
+            <h2 id="beds-kpi" class="adm-label-caps">Occupied Beds</h2>
+            <p class="mt-3 flex items-baseline gap-2"><span class="text-[52px] leading-none font-bold text-brand tabular-nums" data-kpi="occupied"></span><span class="text-2xl font-medium text-slate-400 tabular-nums">/ <span data-kpi="totalBeds"></span></span></p>
+          </div>
+          <div class="mt-6">
+            <div class="flex justify-between text-xs"><span class="text-slate-500"><span data-kpi="capacityPct"></span>% Capacity</span><span class="font-medium" data-kpi="capacityLevel"></span></div>
+            <div class="adm-meter !h-2 mt-2" role="meter" aria-label="Bed occupancy" aria-valuemin="0" aria-valuemax="100" id="capacity-meter"><div></div></div>
+          </div>
+        </article>
+
+        <div class="grid grid-cols-2 gap-4 lg:gap-6">
+          <a href="#admissions" class="adm-card adm-kpi adm-card--link">
+            <h2 class="flex items-center gap-1.5"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>Admitted Patients</h2>
+            <p data-kpi="admitted"></p>
+          </a>
+          <a href="#beds" data-beds-ward="icu" class="adm-card adm-kpi adm-card--link border-l-[3px] border-red-700">
+            <h2 class="flex items-center gap-1.5 !text-red-700 font-semibold"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 6v12M17.196 9 6.804 15M6.804 9l10.392 6"/></svg>ICU Patients</h2>
+            <div><p data-kpi="icu"></p><p class="adm-kpi-sub" data-kpi="icuFree"></p></div>
+          </a>
+          <a href="#staff" class="adm-card adm-kpi adm-card--link col-span-2">
+            <h2 class="flex items-center gap-1.5"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>On Duty Staff</h2>
+            <p class="flex items-baseline gap-4">
+              <span><span data-kpi="doctors"></span> <span class="text-xs font-normal text-slate-500">Doctors</span></span>
+              <span class="w-px h-6 bg-slate-200 self-center" aria-hidden="true"></span>
+              <span><span data-kpi="nurses"></span> <span class="text-xs font-normal text-slate-500">Nurses</span></span>
+            </p>
+          </a>
+        </div>
+      </div>
+
+      <h2 class="adm-title adm-title--section mt-10"><strong>Ward</strong> <span>Occupancy</span></h2>
+      <div class="adm-card mt-4 overflow-hidden">
+        <div class="adm-table-wrap">
+          <table class="adm-table">
+            <thead><tr><th scope="col">Ward Name</th><th scope="col">Type</th><th scope="col">Occupancy</th><th scope="col" class="w-[38%]">Capacity Status</th></tr></thead>
+            <tbody id="ward-occupancy"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= VIEW: TABLE PAGES (Admissions, Staff) ================= -->
+    <section data-view="list" aria-labelledby="list-title" hidden>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 id="list-title" class="adm-title"></h1>
+          <p id="list-subtitle" class="mt-1 text-sm text-slate-500"></p>
+        </div>
+        <div id="list-action"></div>
+      </div>
+      <div class="mt-6 scroll-mt-24" id="list-table"></div>
+    </section>
+
+    <!-- ================= VIEW: PATIENT DISCHARGE ================= -->
+    <section data-view="discharge" aria-labelledby="dc-title" hidden>
+      <a href="#admissions" class="adm-back"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Patient Admissions</a>
+      <form class="adm-card mt-4 overflow-hidden" id="discharge-form" novalidate>
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-slate-100">
+          <span class="adm-feed-icon tone-green" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></span>
+          <div>
+            <h1 id="dc-title" class="text-xl font-medium text-slate-900">Patient Discharge</h1>
+            <p class="text-xs text-slate-500">Initiate discharge protocol and finalize clinical summary.</p>
+          </div>
+        </div>
+
+        <div class="px-6 py-6" id="dc-body"></div>
+
+        <div class="px-6 pb-6">
+          <label for="dc-notes" class="block text-sm font-medium text-slate-800">Discharge Notes &amp; Summary</label>
+          <textarea id="dc-notes" rows="5" class="adm-textarea mt-2 !bg-slate-50" placeholder="Enter clinical notes, follow-up instructions, and medication summary here..." aria-describedby="dc-notes-hint dc-notes-error"></textarea>
+          <div class="flex justify-between mt-1.5">
+            <p id="dc-notes-error" class="text-xs font-medium text-red-700" role="alert"></p>
+            <p id="dc-notes-hint" class="text-xs text-slate-400"><span id="dc-notes-count">0</span> characters · minimum 20</p>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-3 px-6 py-4 border-t border-slate-100">
+          <a href="#admissions" class="adm-btn-outline">Cancel</a>
+          <button type="submit" class="adm-btn-primary">Finalize Discharge <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg></button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= VIEW: FINALIZED CLINICAL SUMMARY ================= -->
+    <section data-view="summary" aria-labelledby="sum-title" hidden>
+      <div class="flex items-center justify-between gap-3 print:hidden">
+        <a href="#admissions" class="adm-back"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Patient Admissions</a>
+        <button type="button" class="adm-btn-outline" id="print-summary"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>Print / Save PDF</button>
+      </div>
+      <article class="adm-card adm-doc mt-4" id="summary-doc"></article>
+    </section>
+
+    <!-- ================= VIEW: WARD MANAGEMENT ================= -->
+    <section data-view="wards" aria-labelledby="wards-title" hidden>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 id="wards-title" class="adm-title"><strong>Ward</strong> <span>Management</span></h1>
+          <p class="mt-1 text-sm text-slate-500">Monitor occupancy and manage hospital beds.</p>
+        </div>
+        <button type="button" class="adm-btn-primary" data-unbuilt="Create Ward form"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Create Ward</button>
+      </div>
+      <div class="adm-card mt-6 flex flex-wrap items-center gap-3 p-4 sm:p-5">
+        <label class="adm-search">
+          <span class="sr-only">Search wards by name or type</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="ward-search" placeholder="Search wards by name or type…">
+        </label>
+        <div class="flex flex-wrap gap-2 ml-auto">
+          <label class="sr-only" for="ward-type">Filter by ward type</label>
+          <select id="ward-type" class="adm-select"></select>
+          <label class="sr-only" for="ward-status">Filter by occupancy status</label>
+          <select id="ward-status" class="adm-select">
+            <option value="">All Status</option><option value="normal">Normal (&lt; 80%)</option><option value="high">High (80–89%)</option><option value="critical">Critical (90%+)</option>
+          </select>
+        </div>
+      </div>
+      <ul class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5 mt-5" id="ward-grid"></ul>
+      <p class="adm-empty-inline" id="ward-empty" hidden>No wards match your filters.</p>
+    </section>
+
+    <!-- ================= VIEW: BED ROSTER ================= -->
+    <section data-view="beds" aria-labelledby="beds-title" hidden>
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 id="beds-title" class="adm-title"><strong>Bed</strong> <span>Roster</span></h1>
+          <p class="mt-1 flex items-center gap-1.5 text-sm text-slate-500"><svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></svg><span>Real-time bed availability monitoring. Last synced: <span data-last-synced></span></span></p>
+        </div>
+        <button type="button" class="adm-btn-primary" data-unbuilt="Add Bed form"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add Bed</button>
+      </div>
+      <div class="adm-card mt-6 flex flex-wrap items-center gap-3 p-4 sm:p-5">
+        <label class="adm-search">
+          <span class="sr-only">Search by bed, room or patient</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+          <input type="search" id="bed-search" placeholder="Search by bed, room or patient…">
+        </label>
+        <div class="flex flex-wrap items-center gap-2 ml-auto max-w-full min-w-0">
+          <label class="sr-only" for="bed-ward">Filter by ward</label>
+          <select id="bed-ward" class="adm-select"></select>
+          <div class="adm-segment" role="group" aria-label="Filter by bed status" id="bed-status">
+            <button type="button" data-status="" aria-pressed="true">Hospital-Wide</button>
+            <button type="button" data-status="Available" aria-pressed="false">Available</button>
+            <button type="button" data-status="Occupied" aria-pressed="false">Occupied</button>
+            <button type="button" data-status="Maintenance" aria-pressed="false">Maintenance</button>
+          </div>
+        </div>
+      </div>
+      <p class="mt-4 text-xs text-slate-500" id="bed-count" aria-live="polite"></p>
+      <ul class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 lg:gap-4 mt-3" id="bed-grid"></ul>
+      <p class="adm-empty-inline" id="bed-empty" hidden>No beds match your filters.</p>
+      <div class="mt-6 text-center"><button type="button" class="adm-btn-outline" id="bed-more" hidden>Show more beds</button></div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-white border-t border-slate-200/70 print:hidden">
+    <div class="max-w-admin mx-auto px-4 sm:px-8 py-5 flex flex-col md:flex-row items-center gap-3 md:gap-6 text-xs text-slate-500">
+      <span class="text-base font-semibold text-brand">Prevntiv</span>
+      <span class="md:mx-auto">© 2026 Prevntiv India. All rights reserved.</span>
+      <nav class="flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="Legal">
+        <span>Privacy Policy</span><span>Terms of Service</span><span>Compliance</span><span>Contact Support</span>
+      </nav>
+    </div>
+  </footer>
+
+  <!-- Detail drawer -->
+  <div class="adm-scrim" id="adm-scrim" hidden></div>
+  <aside class="adm-drawer" id="adm-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden>
+    <div class="flex items-center justify-between px-6 h-16 border-b border-slate-100">
+      <h2 id="drawer-title" class="text-base font-semibold"></h2>
+      <button type="button" class="adm-icon-btn" data-close-drawer aria-label="Close details">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <dl class="p-6 space-y-4" id="drawer-body"></dl>
+    <div class="px-6 pb-6" id="drawer-actions"></div>
+  </aside>
+
+  <div class="adm-toasts" id="adm-toasts" aria-live="polite"></div>
+
+  <script src="js/admin-ui.js"></script>
+  <script src="js/hospital-data.js"></script>
+  <script src="js/hospital.js"></script>
+</body>
+</html>
