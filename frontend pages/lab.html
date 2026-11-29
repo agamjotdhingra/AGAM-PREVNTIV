@@ -8,13 +8,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/app/js/router.js"></script>
   <script src="/app/js/shell.js" defer></script>
   <script src="/app/js/tw-config.js"></script>
   <link rel="stylesheet" href="/app/css/admin.css">
+  <link rel="stylesheet" href="/app/css/kit.css">
   <link rel="stylesheet" href="/app/css/app.css">
 </head>
 <body class="bg-canvas text-slate-900 font-sans antialiased min-h-screen flex flex-col">
@@ -32,14 +33,14 @@
         <a href="#dashboard" class="adm-nav-link" data-nav="dashboard">Dashboard</a>
         <a href="#reports" class="adm-nav-link" data-nav="reports">Reports</a>
         <a href="#search" class="adm-nav-link" data-nav="search">Patients</a>
-        <button type="button" class="adm-nav-link" data-unbuilt="Lab settings">Settings</button>
+        <a href="#settings" class="adm-nav-link" data-nav="settings">Settings</a>
       </nav>
 
       <div class="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
-        <button type="button" class="adm-icon-btn" aria-label="Notifications" data-unbuilt="Lab notifications">
+        <button type="button" class="adm-icon-btn" aria-label="Notifications" id="lab-notes">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         </button>
-        <button type="button" class="adm-icon-btn" aria-label="Help" data-unbuilt="Help centre">
+        <button type="button" class="adm-icon-btn" aria-label="Help" id="lab-help">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
         </button>
         <button type="button" class="adm-icon-btn" aria-label="Account" data-account-menu>
@@ -53,42 +54,52 @@
 
     <!-- ================= VIEW: LAB ADMIN DASHBOARD ================= -->
     <section data-view="dashboard" aria-labelledby="lab-title" hidden>
-      <div class="flex flex-wrap items-end justify-between gap-3">
-        <h1 id="lab-title" class="adm-title">Lab <span>Admin Dashboard</span></h1>
-        <p class="text-xs text-slate-500">Last updated: <span data-last-updated></span></p>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
-        <article class="adm-card lg:col-span-8 p-6 sm:p-7" aria-labelledby="published-kpi">
-          <h2 id="published-kpi" class="adm-label-caps">Total Reports Published</h2>
-          <p class="mt-2 text-[48px] leading-none font-normal text-brand tabular-nums" data-kpi="published"></p>
-          <div class="flex items-center justify-between mt-7">
-            <h3 class="text-lg font-medium text-slate-900">Reports by Test Type</h3>
-            <span class="text-brand" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 17v-4M12 17V8M16 17v-6"/></svg></span>
-          </div>
-          <ul class="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-4 mt-4" id="type-bars"></ul>
-        </article>
-
-        <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
-          <a href="#reports/critical" class="adm-card adm-card--link p-6 flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between"><h2 class="text-sm text-slate-600">Critical Reports</h2><span class="w-2 h-2 mt-1.5 rounded-full bg-red-700" aria-hidden="true"></span></div>
-            <div><p class="text-[28px] leading-none font-semibold text-red-700 tabular-nums" data-kpi="critical"></p><p class="text-xs text-slate-500 mt-1.5">Requires immediate review</p></div>
-          </a>
-          <article class="adm-card p-6 flex flex-col justify-between gap-3">
-            <div class="flex items-start justify-between"><h2 class="text-sm text-slate-600">Patients Served</h2><span class="text-slate-500" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
-            <div><p class="text-[28px] leading-none font-semibold text-slate-900 tabular-nums" data-kpi="patientsServed"></p><p class="text-xs text-slate-500 mt-1.5">Unique ABHA IDs</p></div>
-          </article>
+      <div class="kit-head">
+        <div>
+          <p class="kit-eyebrow"><span class="dot"></span>Today · <span data-lab-name></span></p>
+          <h1 id="lab-title" class="adm-title adm-title--lg mt-1">Lab <span>Command Center</span></h1>
+          <p class="mt-1 text-sm text-slate-500">Last updated: <span data-last-updated></span></p>
+        </div>
+        <div class="kit-head-actions">
+          <a href="#search" class="adm-btn-outline"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Find patient</a>
+          <a href="#search" class="adm-btn-primary"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload New Report</a>
         </div>
       </div>
 
-      <div class="adm-card mt-6 p-4 flex flex-wrap items-center justify-center gap-3">
-        <a href="#search" class="adm-btn-outline"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>Search Patient by Health ID</a>
-        <a href="#search" class="adm-btn-primary"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M12 18v-6M9 15h6"/></svg>Upload New Report</a>
+      <div class="mt-6" id="lab-si" data-si-root></div>
+      <div class="kit-stats mt-6" id="lab-stats"></div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <article class="adm-card lg:col-span-8 p-6" aria-labelledby="vol-title">
+          <div class="kit-section-title flex-wrap">
+            <div><h2 id="vol-title">Publishing <span>Volume</span></h2><p class="kit-muted mt-0.5">Reports published per day, normal vs critical. Select a day to see its reports.</p></div>
+            <div id="vol-range"></div>
+          </div>
+          <div class="mt-4" id="vol-chart"></div>
+          <div class="kit-legend mt-2"><span><i style="background:#A7F3D0"></i>Normal</span><span><i style="background:#DC2626"></i>Critical</span></div>
+        </article>
+        <article class="adm-card lg:col-span-4 p-6" aria-labelledby="type-title">
+          <div class="kit-section-title"><h2 id="type-title">Reports <span>by Test Type</span></h2><a href="#reports" class="adm-link !text-xs">All reports</a></div>
+          <p class="kit-muted mt-0.5">All-time totals. Select a type to filter reports.</p>
+          <div class="mt-5" id="type-donut"></div>
+        </article>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <article class="adm-card lg:col-span-7 p-6" aria-labelledby="work-title">
+          <div class="kit-section-title"><div><h2 id="work-title">Sample <span>Worklist</span></h2><p class="kit-muted mt-0.5">Collected samples awaiting a report, by turnaround deadline.</p></div><span class="kit-badge kit-badge--amber" id="work-count"></span></div>
+          <div class="kit-list mt-3" id="worklist"></div>
+        </article>
+        <article class="adm-card lg:col-span-5 p-6" aria-labelledby="tat-title">
+          <div class="kit-section-title"><h2 id="tat-title">Turnaround <span>by Category</span></h2><span class="kit-muted" id="tat-target"></span></div>
+          <p class="kit-muted mt-0.5">Average hours from sample collection to published report.</p>
+          <div class="mt-5" id="tat-bars"></div>
+        </article>
       </div>
 
       <article class="adm-card mt-6 overflow-hidden" aria-labelledby="recent-title">
-        <div class="flex items-center justify-between px-6 py-4 bg-emerald-50/60 border-b border-slate-100">
-          <h2 id="recent-title" class="text-[15px] font-medium text-slate-800">Recent Reports</h2>
+        <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+          <h2 id="recent-title" class="text-[15px] font-bold text-slate-900">Recent <span class="text-brand">Reports</span></h2>
           <a href="#reports" class="adm-link">View All</a>
         </div>
         <div class="adm-table-wrap">
@@ -115,11 +126,16 @@
         </form>
         <div id="search-result" class="mt-5" aria-live="polite"></div>
       </div>
+      <div class="max-w-[960px] mx-auto mt-8">
+        <div class="kit-section-title"><div><h2>Recent <span>Patients</span></h2><p class="kit-muted mt-0.5">Patients this lab served recently. Pick one to upload or review reports.</p></div><div id="recent-filter"></div></div>
+        <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4" id="recent-patients"></ul>
+      </div>
     </section>
 
     <!-- ================= VIEW: UPLOAD LAB REPORT ================= -->
     <section data-view="upload" aria-labelledby="upload-title" hidden>
-      <form id="upload-form" class="adm-card max-w-[600px] mx-auto mt-4 p-6 sm:p-8" novalidate>
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,600px)_minmax(0,1fr)] gap-6 justify-center mt-4 max-w-[1040px] mx-auto">
+      <form id="upload-form" class="adm-card p-6 sm:p-8" novalidate>
         <h1 id="upload-title" class="adm-title text-center">Upload Lab <span>Report</span></h1>
         <p class="mt-2 text-center text-sm text-slate-500">Enter clinical findings and attach the external report securely.</p>
 
@@ -153,8 +169,9 @@
 
           <label class="flex items-start gap-3 rounded-lg border border-red-100 bg-red-50/50 px-4 py-3 cursor-pointer">
             <input type="checkbox" id="up-critical" class="mt-0.5 w-4 h-4 accent-red-700">
-            <span><span class="block text-sm font-medium text-slate-800">Flag as critical</span><span class="block text-xs text-slate-500 mt-0.5">The report is highlighted for the treating physician and counted under Critical Reports.</span></span>
+            <span><span class="block text-sm font-medium text-slate-800">Flag as critical</span><span class="block text-xs text-slate-500 mt-0.5">The report is highlighted for the treating physician and counted under Critical Reports.</span><span class="block text-[11.5px] text-slate-400 mt-1" id="up-limits"></span></span>
           </label>
+          <p class="-mt-2 text-xs font-semibold text-red-700" id="up-autoflag" role="status" hidden></p>
 
           <div>
             <p class="adm-field-label" id="up-doc-label">Report Document</p>
@@ -179,6 +196,8 @@
 
         <button type="submit" class="adm-btn-primary w-full mt-7 !h-11">Submit Report <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg></button>
       </form>
+      <aside class="space-y-6 lg:sticky lg:top-24 self-start" id="upload-context" aria-label="Patient context"></aside>
+      </div>
     </section>
 
     <!-- ================= VIEW: ALL REPORTS ================= -->
@@ -186,11 +205,33 @@
       <div class="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 id="reports-title" class="adm-title">All <span>Reports</span></h1>
-          <p class="mt-1 text-sm text-slate-500">Manage and review patient laboratory results.</p>
+          <p class="mt-1 text-sm text-slate-500">Reports published in the last 7 days. Older reports live in the lab records archive.</p>
         </div>
         <a href="#search" class="adm-btn-primary"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>Upload New Report</a>
       </div>
+      <div class="kit-stats mt-6" id="report-stats"></div>
       <div class="mt-6 scroll-mt-24" id="reports-table"></div>
+    </section>
+
+    <!-- ================= VIEW: SETTINGS ================= -->
+    <section data-view="settings" aria-labelledby="lset-title" hidden>
+      <div class="kit-head">
+        <div>
+          <h1 id="lset-title" class="adm-title">Lab <span>Settings</span></h1>
+          <p class="mt-1 text-sm text-slate-500">Lab profile, critical-value rules, alerts and integrations.</p>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <div class="lg:col-span-8" id="lab-settings"></div>
+        <aside class="lg:col-span-4 space-y-6">
+          <article class="adm-card p-6" id="lab-profile"></article>
+          <article class="adm-card p-6" aria-labelledby="int-title">
+            <h2 id="int-title" class="text-[14px] font-bold text-slate-900">Integrations</h2>
+            <p class="kit-muted mt-0.5">Systems this lab exchanges reports with.</p>
+            <div class="kit-list mt-3" id="lab-integrations"></div>
+          </article>
+        </aside>
+      </div>
     </section>
   </main>
 
@@ -213,6 +254,7 @@
   <div class="adm-toasts" id="adm-toasts" aria-live="polite"></div>
 
   <script src="/app/js/admin-ui.js"></script>
+  <script src="/app/js/kit.js"></script>
   <script src="/app/js/lab-data.js"></script>
   <script src="/app/js/lab.js"></script>
 </body>

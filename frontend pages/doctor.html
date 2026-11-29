@@ -8,7 +8,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/app/js/router.js"></script>
@@ -16,6 +16,7 @@
   <script src="/app/js/tw-config.js"></script>
   <link rel="stylesheet" href="/app/css/admin.css">
   <link rel="stylesheet" href="/app/css/doctor.css">
+  <link rel="stylesheet" href="/app/css/kit.css">
   <link rel="stylesheet" href="/app/css/app.css">
 </head>
 <body class="bg-canvas text-slate-900 font-sans antialiased min-h-screen flex flex-col">
@@ -37,7 +38,10 @@
       </nav>
 
       <div class="flex items-center gap-1 shrink-0 ml-auto md:ml-0">
-        <button type="button" class="adm-icon-btn" aria-label="Notifications" data-unbuilt="Doctor notifications">
+        <button type="button" class="adm-icon-btn" aria-label="Help" id="dr-help">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+        </button>
+        <button type="button" class="adm-icon-btn" aria-label="Notifications" id="dr-notes">
           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         </button>
         <a href="#profile" class="dr-me" data-nav="profile" aria-label="Your profile">
@@ -55,15 +59,37 @@
 
     <!-- ================= PRIORITY QUEUE (Figma: Priority Queue – Standardized & Refined) ================= -->
     <section data-view="queue" aria-labelledby="queue-title" hidden>
-      <h1 id="queue-title" class="adm-title adm-title--lg" tabindex="-1">Priority <span><em>Queue</em></span></h1>
-      <p class="mt-1 text-sm text-slate-500">Today's consultations, ordered by medical urgency.</p>
+      <div class="kit-head">
+        <div>
+          <p class="kit-eyebrow"><span class="dot"></span>On duty · <span data-today></span></p>
+          <h1 id="queue-title" class="adm-title adm-title--lg mt-1" tabindex="-1">Priority <span><em>Queue</em></span></h1>
+          <p class="mt-1 text-sm text-slate-500">Today's consultations, ordered by medical urgency.</p>
+        </div>
+        <div class="kit-head-actions">
+          <a href="#chat" class="adm-btn-outline">Messages <span class="dr-count" data-unread-inline hidden></span></a>
+          <a href="#prescribe" class="adm-btn-primary"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>New prescription</a>
+        </div>
+      </div>
+      <div class="mt-6" id="dr-si" data-si-root></div>
+      <div class="kit-stats mt-6" id="queue-stats"></div>
+      <article class="adm-card mt-6 p-6" aria-labelledby="sched-title">
+        <div class="kit-section-title flex-wrap"><div><h2 id="sched-title">Today's <span>Schedule</span></h2><p class="kit-muted mt-0.5">8 AM – 3 PM. Select an appointment to open it.</p></div>
+          <div class="kit-legend"><span><i style="background:#DC2626"></i>Active</span><span><i style="background:#029C6B"></i>Scheduled</span><span><i style="background:#94A3B8"></i>Completed</span><span><i style="background:#E2E8F0"></i>Cancelled</span></div></div>
+        <div class="kit-timeline mt-6" id="timeline"></div>
+        <div class="kit-tl-axis" aria-hidden="true"><span>8 AM</span><span>9</span><span>10</span><span>11</span><span>12 PM</span><span>1</span><span>2</span><span>3 PM</span></div>
+      </article>
       <div class="mt-6" id="queue-table"></div>
     </section>
 
     <!-- ================= MY PATIENTS (Figma: Doctor Patient Registry) ================= -->
     <section data-view="patients" aria-labelledby="patients-title" hidden>
       <h1 id="patients-title" class="adm-title adm-title--lg" tabindex="-1">My <span>Patients</span></h1>
-      <p class="mt-1 text-sm text-slate-500">Manage and monitor patient health records.</p>
+      <p class="mt-1 text-sm text-slate-500" id="patients-sub">Manage and monitor patient health records.</p>
+      <div class="kit-stats mt-6" id="patients-stats"></div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
+        <article class="adm-card lg:col-span-7 p-6"><div class="kit-section-title"><div><h2>Health Score <span>Distribution</span></h2><p class="kit-muted mt-0.5">Patients per score band. Select a band to see who's in it.</p></div></div><div class="mt-4" id="score-dist"></div></article>
+        <article class="adm-card lg:col-span-5 p-6"><div class="kit-section-title"><div><h2>Due for <span>Follow-up</span></h2><p class="kit-muted mt-0.5">Higher-risk patients not seen in 7+ days.</p></div></div><div class="kit-list mt-3" id="followups"></div></article>
+      </div>
       <div class="mt-6" id="patients-table"></div>
     </section>
 
@@ -119,7 +145,7 @@
     <section data-view="profile" aria-labelledby="profile-title" hidden>
       <h1 id="profile-title" class="adm-title adm-title--lg" tabindex="-1">Doctor <span>Profile</span></h1>
       <div class="mt-6 grid grid-cols-1 lg:grid-cols-[300px_1fr] gap-6 items-start">
-        <aside class="adm-card p-6 text-center lg:sticky lg:top-24">
+        <aside class="adm-card p-6 text-center">
           <span class="dr-avatar dr-avatar--xl mx-auto" data-doctor-initials aria-hidden="true"></span>
           <p class="mt-4 text-lg font-semibold" data-doctor-name></p>
           <p class="text-sm font-medium text-brand" data-doctor-title></p>
@@ -128,6 +154,8 @@
             <div><dd class="text-2xl font-semibold tabular-nums" id="stat-patients"></dd><dt class="text-xs text-slate-500">Total patients</dt></div>
             <div><dd class="text-2xl font-semibold tabular-nums" id="stat-consults"></dd><dt class="text-xs text-slate-500">Consultations</dt></div>
           </dl>
+          <div class="mt-5 pt-5 border-t border-slate-100 text-left" id="profile-complete"></div>
+          <div class="mt-5 pt-5 border-t border-slate-100 text-left" id="practice-stats"></div>
         </aside>
 
         <form id="profile-form" class="adm-card p-6 sm:p-8" novalidate></form>
@@ -154,6 +182,7 @@
   <div class="adm-toasts" id="adm-toasts" aria-live="polite"></div>
 
   <script src="/app/js/admin-ui.js"></script>
+  <script src="/app/js/kit.js"></script>
   <script src="/app/js/doctor-data.js"></script>
   <script src="/app/js/doctor.js"></script>
 </body>

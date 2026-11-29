@@ -82,6 +82,9 @@
   let drawerReturn = null;
   function openDrawer(title, fields, note = "Editing and status changes need the admin API, which isn't connected yet.") {
     drawerReturn = document.activeElement;
+    const actions = $("#drawer-actions");
+    if (actions) { actions.innerHTML = ""; actions.onclick = null; }
+    $("#drawer-body").onclick = null;
     $("#drawer-title").textContent = title;
     $("#drawer-body").innerHTML = fields.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("") +
       (note ? `<p class="pt-2 text-xs text-slate-400">${esc(note)}</p>` : "");
@@ -209,7 +212,11 @@
       const q = st.q.trim().toLowerCase();
       let rows = cfg.rows().filter(r => !q || cfg.searchText(r).toLowerCase().includes(q));
       if (cfg.segment && st.segment) rows = rows.filter(r => (cfg.segment.match ? cfg.segment.match(r, st.segment) : r[cfg.segment.key] === st.segment));
-      Object.entries(st.selects).forEach(([k, v]) => { if (v) rows = rows.filter(r => r[k] === v); });
+      Object.entries(st.selects).forEach(([k, v]) => {
+        if (!v) return;
+        const sel = (cfg.selects || []).find(s => s.key === k);
+        rows = rows.filter(r => (sel?.match ? sel.match(r, v) : r[k] === v));
+      });
       if (cfg.sort) rows = cfg.sort.apply(rows, st.sort);
       return rows;
     }
@@ -239,6 +246,18 @@
       }
       part("count").textContent = empty ? "" : `Showing ${start + 1} to ${start + pageRows.length} of ${rows.length} ${cfg.noun}`;
       renderPager(pages);
+      cfg.onRender?.(rows, { ...st, selects: { ...st.selects } });
+    }
+
+    /** Set filters from outside the table (stat cards, charts, insight actions). */
+    function set(opts = {}) {
+      if ("q" in opts) { st.q = opts.q; part("search").value = opts.q; }
+      if ("segment" in opts) st.segment = opts.segment;
+      if (opts.selects) Object.assign(st.selects, opts.selects);
+      if ("sort" in opts) st.sort = opts.sort;
+      st.page = 1;
+      renderTools();
+      render();
     }
 
     function renderPager(pages) {
@@ -266,8 +285,7 @@
       }
       if (e.target.closest("[data-export]")) {
         const rows = filtered();
-        cfg.exportCsv(rows);
-        toast("Export ready", `${rows.length} rows exported as CSV.`, { ms: 3000 });
+        if (cfg.exportCsv(rows) !== false) toast("Export ready", `${rows.length} rows exported as CSV.`, { ms: 3000 });
       }
     });
     part("tools").addEventListener("change", e => {
@@ -288,6 +306,8 @@
     return {
       render,
       filtered,
+      set,
+      state: () => ({ ...st, selects: { ...st.selects } }),
       /** Row object for an element inside the table body. */
       rowFor: el => pageRows[Number(el.closest("tr")?.dataset.i)],
       body: part("body"),

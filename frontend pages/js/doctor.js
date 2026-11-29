@@ -16,6 +16,8 @@
   const U = window.AdminUI;
   const { $, $$, esc, svg, toast } = U;
   const D = window.DOCTOR_DATA;
+  const K = window.Kit;
+  const SIM_NOW = 10 * 60 + 5;   // the sample day's clock: 10:05 AM on 26 June 2026
 
   const state = {
     doctor: structuredClone(D.doctor),
@@ -68,27 +70,42 @@
     b.hidden = n === 0;
     b.textContent = n;
     b.setAttribute("aria-label", `${n} unread`);
+    $$("[data-unread-inline]").forEach(x => { x.hidden = n === 0; x.textContent = n; });
+    notes?.sync();
   }
 
   // Patient record drawer ("View EHR")
+  const scoreTrend = p => {
+    if (p.score == null) return [];
+    const seed = p.id.split("").reduce((x, c) => x + c.charCodeAt(0), 0);
+    const drift = p.risk === "Critical" || p.risk === "High" ? -2.4 : 1.2;
+    return Array.from({ length: 6 }, (_, i) => Math.max(10, Math.min(99, Math.round(p.score - drift * (5 - i) + ((seed * (i + 3)) % 7) - 3)))).map((v, i, a) => (i === a.length - 1 ? p.score : v));
+  };
+  const scoreColor = s => (s == null ? "#94A3B8" : s >= 80 ? "#029C6B" : s >= 60 ? "#D97706" : "#B91C1C");
   function openRecord(p) {
     const rx = state.issued.filter(r => r.patientId === p.id);
-    U.openDrawer(p.name, [
-      ["Health ID", p.id],
-      ["Age / sex", `${p.age} · ${p.sex === "F" ? "Female" : "Male"}`],
-      ["Blood group", p.blood],
-      ["Health score", p.score ?? "Not available"],
-      ["Risk level", p.risk === "Unknown" ? "Not assessed" : p.risk],
-      ["Known conditions", p.conditions.join(", ") || "None recorded"],
-      ["Current medications", p.meds.join(", ") || "None recorded"],
-      ["Last visit", p.lastVisit],
-      ["Prescriptions issued today", rx.length ? rx.map(r => `${r.id} (${r.type})`).join(", ") : "None"],
-    ], "Full records, vitals and reports need the records API, which isn't connected yet.");
-    $("#drawer-actions").innerHTML = `
-      <div class="flex gap-2">
+    const trend = scoreTrend(p);
+    const next = state.queue.find(q => q.patientId === p.id && (q.status === "Scheduled" || q.status === "Active"));
+    K.panel(p.name, `
+      <div class="flex items-center gap-4">
+        ${K.ring(p.score ?? 0, { size: 76, stroke: 8, color: scoreColor(p.score), label: p.score ?? "—", font: 20 })}
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">${riskPill(p.risk)}<span class="adm-mono-pill">${esc(p.id)}</span></div>
+          <p class="mt-2 text-[12.5px] text-slate-600">${p.age} · ${p.sex === "F" ? "Female" : "Male"} · ${esc(p.blood)} · last visit ${esc(p.lastVisit)}</p>
+          ${next ? `<p class="mt-1 text-[12.5px] font-semibold text-brand">${next.status === "Active" ? "In consultation now" : `Next: today ${esc(next.time)} · ${esc(next.type)}`}</p>` : ""}
+        </div>
+      </div>
+      ${trend.length ? `<div class="mt-5 rounded-2xl border border-slate-100 bg-slate-50/60 p-4"><div class="flex items-center justify-between"><p class="kit-micro">Health score · 6 months</p><span class="kit-delta ${trend[5] - trend[0] >= 0 ? "kit-delta--up" : "kit-delta--down"}">${trend[5] - trend[0] >= 0 ? "▲" : "▼"} ${Math.abs(trend[5] - trend[0])} pts</span></div><div class="mt-2">${K.spark(trend, { w: 330, h: 56, color: scoreColor(p.score) })}</div><div class="flex justify-between text-[10.5px] text-slate-400 mt-1"><span>Jan</span><span>Jun</span></div></div>` : '<p class="mt-5 text-sm text-slate-500 rounded-xl bg-slate-50 p-3">No health score yet — the patient has not synced vitals or completed onboarding.</p>'}
+      <p class="kit-micro mt-6 mb-2">Known conditions</p>
+      <div class="kit-tags">${p.conditions.length ? p.conditions.map(c => `<span class="kit-tag">${esc(c)}</span>`).join("") : '<span class="text-sm text-slate-500">None recorded</span>'}</div>
+      <p class="kit-micro mt-5 mb-2">Current medications</p>
+      <div class="kit-tags">${p.meds.length ? p.meds.map(m => `<span class="kit-tag">${svg("pill", 12)} ${esc(m)}</span>`).join("") : '<span class="text-sm text-slate-500">None recorded</span>'}</div>
+      ${rx.length ? `<p class="kit-micro mt-5 mb-2">Issued today</p><div class="kit-tags">${rx.map(r => `<span class="kit-tag !bg-emerald-50 !text-emerald-700">${esc(r.id)} · ${esc(r.type)}</span>`).join("")}</div>` : ""}
+      <p class="mt-6 text-[11.5px] text-slate-400">Full records, vitals and reports need the records API, which isn't connected yet.</p>`,
+      `<div class="flex gap-2">
         <a href="#chat/${esc(p.id)}" class="adm-btn-outline flex-1 justify-center" data-close-link>Message</a>
         <a href="#prescribe/${esc(p.id)}" class="adm-btn-primary flex-1 justify-center" data-close-link>Prescribe</a>
-      </div>`;
+      </div>`);
     $$("[data-close-link]", $("#drawer-actions")).forEach(a => a.addEventListener("click", () => U.closeDrawer()));
   }
 
@@ -114,6 +131,7 @@
     pageSize: 8,
     noun: "appointments",
     empty: ["No appointments here", "Nothing matches this status today."],
+    onRender: (_, st) => renderQueueExtras(st),
     rowId: r => r.id,
     rowClass: r => [r.status === "Completed" || r.status === "Cancelled" ? "is-closed" : "", r.p.risk === "Critical" && r.status === "Active" ? "is-critical" : ""].filter(Boolean).join(" "),
     row: r => {
@@ -156,6 +174,67 @@
     }
   });
 
+  function renderQueueExtras(st = { segment: "" }) {
+    const rows = state.queue.map(q => ({ ...q, p: patient(q.patientId) }));
+    const by = s => rows.filter(r => r.status === s);
+    const done = by("Completed").length, live = rows.length - by("Cancelled").length;
+    const next = by("Scheduled").sort((a, b) => toMinutes(a.time) - toMinutes(b.time))[0];
+    const active = by("Active")[0];
+    const critical = rows.filter(r => r.p.risk === "Critical" && r.status !== "Completed" && r.status !== "Cancelled");
+    const unread = state.threads.reduce((x, t) => x + (t.unread || 0), 0);
+    const mins = next ? toMinutes(next.time) - SIM_NOW : 0;
+    $("#queue-stats").innerHTML = [
+      K.stat({ label: "Today's consults", value: `${done}`, unit: `/ ${live} done`, tone: "hero", icon: "calendar", sub: `${by("Scheduled").length} scheduled · ${by("Cancelled").length} cancelled`, action: "q-", pressed: st.segment === "" }),
+      K.stat({ label: "In consultation", value: active ? esc(active.p.name.split(" ")[0]) : "—", icon: "video", iconTone: "red", sub: active ? `${esc(active.type)} since ${esc(active.time)}` : "No active consult", href: active ? `#chat/${active.p.id}` : undefined, tone: active && active.p.risk === "Critical" ? "alert" : "" }),
+      K.stat({ label: "Next up", value: next ? esc(next.time) : "—", icon: "clock", iconTone: "blue", sub: next ? `${esc(next.p.name)} · ${mins > 0 ? `in ${mins} min` : "now"}` : "Nothing else today", action: next ? `next-${next.id}` : undefined }),
+      K.stat({ label: "Critical today", value: critical.length, icon: "alert", iconTone: "red", sub: critical.map(r => esc(r.p.name.split(" ")[0])).join(", ") || "None", action: "q-Active", pressed: st.segment === "Active" }),
+      K.stat({ label: "Unread messages", value: unread, icon: "message", iconTone: "violet", sub: unread ? `From ${state.threads.filter(t => t.unread).map(t => esc(patient(t.patientId).name.split(" ")[0])).join(", ")}` : "Inbox clear", href: "#chat" }),
+    ].join("");
+
+    const color = { Active: "#DC2626", Scheduled: "#029C6B", Completed: "#94A3B8", Cancelled: "#E2E8F0" };
+    const pos = m => ((m - 480) / 420) * 100;
+    $("#timeline").innerHTML = rows.sort((a, b) => toMinutes(a.time) - toMinutes(b.time)).map(r => `
+      <button type="button" class="kit-tl-item" data-tl="${r.id}" style="left:${pos(toMinutes(r.time))}%;width:calc(${(30 / 420) * 100}% - 4px);background:${color[r.status]};${r.status === "Cancelled" ? "color:#64748B;text-decoration:line-through;" : ""}" title="${esc(r.time)} · ${esc(r.p.name)} · ${esc(r.status)}" aria-label="${esc(r.time)}, ${esc(r.p.name)}, ${esc(r.status)}">${esc(r.p.name.split(" ")[0])}</button>`).join("") +
+      `<span class="kit-tl-now" style="left:${pos(SIM_NOW)}%" aria-hidden="true"></span>`;
+
+    const pending = rows.filter(r => r.status === "Scheduled" || r.status === "Active").sort((a, b) => RISK[a.p.risk].rank - RISK[b.p.risk].rank);
+    const top = pending[0];
+    const ref = patient("PRV-331-29N");
+    K.insight($("#dr-si"), {
+      storeKey: "doctor",
+      title: "Prevntiv SI · Clinical Intelligence",
+      subtitle: "Synthesised from today's queue, records and messages",
+      summary: `You have <strong>${live - done} consultations</strong> left today. ${top ? `<strong>${esc(top.p.name)}</strong> (${esc(top.p.risk.toLowerCase())}, score ${top.p.score ?? "n/a"}) is the highest priority — ${esc(top.reason.toLowerCase())}.` : ""} ${critical.length > 1 ? `${critical.length} critical patients are on today's list.` : ""} ${unread ? `${unread} patient message${unread === 1 ? " is" : "s are"} waiting.` : ""}`,
+      cards: [
+        top ? { title: `${top.p.name.split(" ")[0]}: ${top.status === "Active" ? "in consult" : `at ${top.time}`}`, tag: top.p.risk, tone: top.p.risk === "Critical" ? "red" : "amber",
+          body: `${esc(top.reason)}. ${top.p.conditions.length ? `History: ${top.p.conditions.map(esc).join(", ")}.` : ""} Consider Troponin I and an ECG.`,
+          action: { label: "Order tests", run: () => { router.go(`prescribe/${top.p.id}`); rx.labs = [{ test: "Troponin I", notes: "Urgent" }, { test: "ECG", notes: "" }]; renderRx(); } } } : null,
+        ref ? { title: `${ref.name.split(" ")[0]}: post-CABG fever`, tag: "Watch", tone: "amber", body: `On ${ref.meds.map(esc).join(" + ")}. Fever after CABG can signal a wound or sternal infection — check the incision and inflammatory markers.`, action: { label: "View record", run: () => openRecord(ref) } } : null,
+        { title: "Patient messages", tag: unread ? `${unread} unread` : "Clear", tone: unread ? "violet" : "mint", body: unread ? state.threads.filter(t => t.unread).map(t => `${esc(patient(t.patientId).name)}: “${esc(t.messages[t.messages.length - 1].text.slice(0, 60))}…”`).join("<br>") : "No unread messages.", action: { label: "Open inbox", href: unread ? `#chat/${state.threads.find(t => t.unread)?.patientId || ""}` : "#chat" } },
+      ].filter(Boolean),
+      chips: [
+        { label: "Show only critical patients", run: () => { router.go("patients"); patientsTable.set({ selects: { risk: "Critical" } }); } },
+        { label: "Who is due for follow-up?", run: () => { router.go("patients"); setTimeout(() => $("#followups").scrollIntoView({ behavior: "smooth", block: "center" }), 50); } },
+        { label: "Start a nutrition plan", run: () => { router.go("prescribe"); rx.type = "nutrition"; renderRx(); } },
+      ],
+    });
+  }
+
+  $("#queue-stats").addEventListener("click", e => {
+    const b = e.target.closest("[data-stat]");
+    if (!b) return;
+    const v = b.dataset.stat;
+    if (v.startsWith("q-")) queueTable.set({ segment: v.slice(2) });
+    if (v.startsWith("next-")) { const r = state.queue.find(q => q.id === v.slice(5)); if (r) openRecord(patient(r.patientId)); }
+  });
+  $("#timeline").addEventListener("click", e => {
+    const b = e.target.closest("[data-tl]");
+    if (!b) return;
+    const r = state.queue.find(q => q.id === b.dataset.tl);
+    if (r.status === "Active") router.go(`chat/${r.patientId}`);
+    else openRecord(patient(r.patientId));
+  });
+
   // ---------------------------------------------------------------------------
   // My Patients
   // ---------------------------------------------------------------------------
@@ -172,6 +251,7 @@
     },
     pageSize: 8,
     noun: "patients",
+    onRender: (_, st) => renderPatientExtras(st),
     row: p => `
       <td><div class="flex items-center gap-3"><span class="dr-avatar dr-avatar--sm" aria-hidden="true">${esc(initials(p.name))}</span>
         <div><p class="font-medium text-slate-900">${esc(p.name)}</p><p class="text-xs text-slate-400">${p.sex}/${p.age}</p></div></div></td>
@@ -185,6 +265,34 @@
     const btn = e.target.closest("[data-act='ehr']");
     if (btn) openRecord(patientsTable.rowFor(btn));
   });
+
+  function daysSince(d) { return d === "—" ? 999 : Math.round((new Date(2026, 5, 26) - new Date(d)) / 864e5); }
+  function renderPatientExtras(st = { selects: {} }) {
+    const ps = state.patients;
+    const by = r => ps.filter(p => p.risk === r).length;
+    const scored = ps.filter(p => p.score != null);
+    const avg = Math.round(scored.reduce((x, p) => x + p.score, 0) / scored.length);
+    $("#patients-sub").textContent = `Patients with recent activity — ${ps.length} of your ${U.fmt(state.doctor.totals.patients)}+. Search and filters cover this list.`;
+    $("#patients-stats").innerHTML = [
+      K.stat({ label: "My patients", value: ps.length, icon: "users", tone: "hero", sub: `Avg health score ${avg}`, action: "risk-", pressed: !st.selects.risk }),
+      K.stat({ label: "Critical", value: by("Critical"), icon: "alert", iconTone: "red", tone: "alert", sub: "Review this week", action: "risk-Critical", pressed: st.selects.risk === "Critical" }),
+      K.stat({ label: "High risk", value: by("High"), icon: "trendDown", iconTone: "amber", sub: "Monitor closely", action: "risk-High", pressed: st.selects.risk === "High" }),
+      K.stat({ label: "Moderate", value: by("Moderate"), icon: "activity", iconTone: "blue", sub: "Stable with care", action: "risk-Moderate", pressed: st.selects.risk === "Moderate" }),
+      K.stat({ label: "Healthy", value: by("Healthy"), icon: "checkCircle", sub: "Routine follow-up", action: "risk-Healthy", pressed: st.selects.risk === "Healthy" }),
+    ].join("");
+    const bands = [["< 40", 0, 39, "#B91C1C"], ["40–59", 40, 59, "#F97316"], ["60–79", 60, 79, "#F59E0B"], ["80+", 80, 100, "#029C6B"]];
+    K.bars($("#score-dist"), {
+      labels: bands.map(b => b[0]), height: 170, ariaLabel: "Patients per health-score band",
+      series: [{ name: "Patients", color: "#029C6B", values: bands.map(([, lo, hi]) => scored.filter(p => p.score >= lo && p.score <= hi).length) }],
+      onClick: i => { const [, lo, hi] = bands[i]; const names = scored.filter(p => p.score >= lo && p.score <= hi); K.panel(`Score ${bands[i][0]}`, `<div class="kit-list">${names.map(p => `<button type="button" class="kit-list-item" data-band-p="${esc(p.id)}"><span class="dr-avatar dr-avatar--sm">${esc(initials(p.name))}</span><span class="flex-1 min-w-0"><span class="block text-[13px] font-semibold">${esc(p.name)}</span><span class="block text-[11.5px] text-slate-500">${esc(p.conditions.join(", ") || "No conditions")}</span></span><span class="font-bold tabular-nums" style="color:${scoreColor(p.score)}">${p.score}</span></button>`).join("") || '<p class="text-sm text-slate-500">No patients in this band.</p>'}</div>`); $("#drawer-body").onclick = e => { const b = e.target.closest("[data-band-p]"); if (b) openRecord(patient(b.dataset.bandP)); }; },
+    });
+    const due = ps.filter(p => (p.risk === "Critical" || p.risk === "High" || p.risk === "Moderate") && daysSince(p.lastVisit) >= 7).sort((a, b) => RISK[a.risk].rank - RISK[b.risk].rank || daysSince(b.lastVisit) - daysSince(a.lastVisit));
+    $("#followups").innerHTML = due.length ? due.slice(0, 5).map(p => `
+      <div class="kit-list-item"><span class="dr-avatar dr-avatar--sm">${esc(initials(p.name))}</span>
+        <div class="min-w-0 flex-1"><p class="text-[13px] font-semibold text-slate-900">${esc(p.name)} ${riskPill(p.risk)}</p><p class="text-[11.5px] text-slate-500 mt-0.5">Last visit ${esc(p.lastVisit)} · ${daysSince(p.lastVisit)} days ago</p></div>
+        <a href="#chat/${esc(p.id)}" class="adm-btn-outline adm-btn-sm">Message</a></div>`).join("") : '<p class="py-6 text-center text-sm text-slate-500">Everyone higher-risk was seen this week.</p>';
+  }
+  $("#patients-stats").addEventListener("click", e => { const b = e.target.closest("[data-stat]"); if (b) patientsTable.set({ q: "", selects: { risk: b.dataset.stat.slice(5) } }); });
 
   // ---------------------------------------------------------------------------
   // Messages
@@ -237,12 +345,13 @@
         <div class="flex-1 min-w-0"><h2 class="font-semibold text-slate-900 truncate">${esc(p.name)}</h2><p class="text-xs text-slate-500 truncate">ID: ${esc(p.id)}</p></div>
         <button type="button" class="adm-icon-btn" data-chat="ehr" aria-label="View ${esc(p.name)}'s record">${svg("report", 18, 1.8)}</button>
         <a href="#prescribe/${esc(p.id)}" class="adm-icon-btn" aria-label="Write a prescription for ${esc(p.name)}">${svg("clipboard", 18, 1.8)}</a>
-        <button type="button" class="adm-btn-primary !h-9 !px-3" data-unbuilt="Video consultation" aria-label="Start video call">${icon(TYPE_ICON.Video, 17)}</button>
+        <button type="button" class="adm-btn-primary !h-9 !px-3" data-chat="video" aria-label="Start video call with ${esc(p.name)}">${icon(TYPE_ICON.Video, 17)}</button>
       </div>
       <div class="dr-messages" id="messages" role="log" aria-label="Messages with ${esc(p.name)}" aria-live="polite">
         ${t.messages.length ? `<span class="dr-day">Today</span>` : `<p class="m-auto text-sm text-slate-500">No messages yet. Say hello to ${esc(p.name.split(" ")[0])}.</p>`}
         ${t.messages.map(msgHTML).join("")}
       </div>
+      <div class="flex gap-2 overflow-x-auto px-4 pt-3 bg-white border-t border-slate-100" id="quick-replies" aria-label="Quick replies">${QUICK.map((q, i) => `<button type="button" class="kit-chip shrink-0" data-quick="${i}">${esc(q)}</button>`).join("")}</div>
       <div class="dr-pending" id="pending" hidden></div>
       <form class="dr-composer" id="composer" novalidate>
         <input type="file" id="chat-file" class="sr-only" tabindex="-1" accept=".pdf,.jpg,.jpeg,.png">
@@ -255,6 +364,51 @@
     const box = $("#messages");
     box.scrollTop = box.scrollHeight;
     bindComposer(t, p);
+  }
+
+  const QUICK = ["Please share your latest BP and pulse readings.", "Your recent reports look stable.", "Let's book a follow-up next week.", "Take your medicines after meals.", "Please get the tests done this week."];
+
+  function startCall(p, t) {
+    let secs = 0, muted = false, cam = true;
+    const m = K.modal({ label: `Video consultation with ${p.name}`, onClose: () => end(false) });
+    m.el.className = "kit-call";
+    m.el.innerHTML = `
+      <div class="kit-call-stage">
+        <div class="absolute top-4 left-4 flex items-center gap-2 text-sm"><span class="w-2 h-2 rounded-full bg-red-500"></span><span class="font-semibold">${esc(p.name)}</span><span class="text-white/60" data-call-time>Connecting…</span></div>
+        <div class="absolute top-4 right-4 text-xs text-white/60">${esc(p.id)} · score ${p.score ?? "—"}</div>
+        <div class="text-center"><div class="kit-call-avatar mx-auto">${esc(initials(p.name))}</div><p class="mt-6 text-white/70 text-sm" data-call-state>Starting call preview…</p></div>
+        <div class="kit-call-self" data-self>${esc(initials(state.doctor.name))} · You</div>
+      </div>
+      <div class="kit-call-bar">
+        <button type="button" class="kit-call-btn" data-call="mic" aria-pressed="false" aria-label="Mute microphone">${svg("mic", 20, 1.8)}</button>
+        <button type="button" class="kit-call-btn" data-call="cam" aria-pressed="false" aria-label="Turn camera off">${svg("video", 20, 1.8)}</button>
+        <button type="button" class="kit-call-btn" data-call="rx" aria-label="Write a prescription after the call">${svg("clipboard", 20, 1.8)}</button>
+        <button type="button" class="kit-call-btn kit-call-btn--end" data-call="end" aria-label="End call">${svg("phoneOff", 22, 1.8)}</button>
+      </div>`;
+    const timeEl = $("[data-call-time]", m.el), stateEl = $("[data-call-state]", m.el);
+    const connect = setTimeout(() => { stateEl.textContent = "Call preview — the video service isn't connected yet, so no audio or video is sent."; }, 1400);
+    const tick = setInterval(() => { secs++; if (secs > 1) timeEl.textContent = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`; }, 1000);
+    let ended = false;
+    function end(close = true, thenRx = false) {
+      if (ended) return;
+      ended = true;
+      clearInterval(tick); clearTimeout(connect);
+      if (close) m.close();
+      const dur = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+      t.messages.push({ from: "doctor", text: `Video consultation ended · ${dur}`, time: nowTime(), local: true });
+      if (activeThread === p.id) { renderThread(); renderThreadList(); }
+      toast("Call ended", `${dur} with ${p.name}. Logged in the conversation.`, { tone: "info" });
+      if (thenRx) router.go(`prescribe/${p.id}`);
+    }
+    m.el.addEventListener("click", e => {
+      const b = e.target.closest("[data-call]");
+      if (!b) return;
+      const k = b.dataset.call;
+      if (k === "mic") { muted = !muted; b.setAttribute("aria-pressed", String(muted)); b.setAttribute("aria-label", muted ? "Unmute microphone" : "Mute microphone"); }
+      if (k === "cam") { cam = !cam; b.setAttribute("aria-pressed", String(!cam)); $("[data-self]", m.el).style.opacity = cam ? 1 : .35; b.setAttribute("aria-label", cam ? "Turn camera off" : "Turn camera on"); }
+      if (k === "end") end(true);
+      if (k === "rx") end(true, true);
+    });
   }
 
   function msgHTML(m) {
@@ -305,6 +459,13 @@
       }
     });
     $("[data-chat='ehr']").addEventListener("click", () => openRecord(p));
+    $("[data-chat='video']").addEventListener("click", () => startCall(p, t));
+    $("#quick-replies").addEventListener("click", e => {
+      const q = e.target.closest("[data-quick]");
+      if (!q) return;
+      input.value = input.value.trim() ? `${input.value.trim()} ${QUICK[+q.dataset.quick]}` : QUICK[+q.dataset.quick];
+      grow(); canSend(); input.focus();
+    });
   }
 
   $("#thread-search").addEventListener("input", renderThreadList);
@@ -394,6 +555,7 @@
           </div>
         </div>
       </div>
+      <div id="rx-safety"></div>
       ${med ? `
       <div class="adm-card p-6 sm:p-7"><h2 class="dr-section-title">Medications</h2><div class="dr-rows mt-5" id="rows-meds">${rowsHTML("meds")}</div><p class="adm-field-error" id="err-meds" role="alert"></p></div>
       <div class="adm-card p-6 sm:p-7"><h2 class="dr-section-title">Order lab tests <span class="text-sm font-normal text-slate-500">(optional)</span></h2><div class="dr-rows mt-5" id="rows-labs">${rowsHTML("labs")}</div><p class="adm-field-error" id="err-labs" role="alert"></p></div>
@@ -412,13 +574,51 @@
           <p class="adm-field-error" id="err-follow" role="alert"></p>
         </div>
       </div>`;
+    renderSafety();
+  }
+
+  // Live safety check: duplicates and known interactions against the patient's current medicines.
+  const INTERACTIONS = [
+    [["aspirin", "clopidogrel"], "Dual antiplatelet therapy raises bleeding risk. Consider gastric protection (PPI).", "amber"],
+    [["aspirin", "apixaban"], "Anticoagulant with antiplatelet: major bleeding risk.", "red"],
+    [["clopidogrel", "apixaban"], "Anticoagulant with antiplatelet: major bleeding risk.", "red"],
+    [["atorvastatin", "clarithromycin"], "Clarithromycin raises statin levels: myopathy risk.", "red"],
+    [["rosuvastatin", "gemfibrozil"], "Raised statin exposure: myopathy risk.", "red"],
+    [["metoprolol", "verapamil"], "Additive slowing of heart rate and AV conduction.", "red"],
+    [["amlodipine", "simvastatin"], "Limit simvastatin to 20 mg daily with amlodipine.", "amber"],
+    [["telmisartan", "spironolactone"], "Hyperkalaemia risk: monitor potassium.", "amber"],
+    [["levothyroxine", "calcium"], "Calcium reduces levothyroxine absorption: separate doses by 4 hours.", "amber"],
+    [["metformin", "contrast"], "Hold metformin around iodinated contrast.", "amber"],
+  ];
+  function renderSafety() {
+    const box = $("#rx-safety");
+    if (!box) return;
+    const p = patient(rx.patientId);
+    if (!p || rx.type !== "medical") { box.innerHTML = ""; return; }
+    const word = s => String(s).trim().toLowerCase().split(/\s+/)[0];
+    const current = p.meds.map(word);
+    const added = rx.meds.map(m => word(m.name)).filter(Boolean);
+    const all = [...new Set([...current, ...added])];
+    const issues = [];
+    added.forEach(a => { if (current.includes(a)) issues.push(["amber", `${a[0].toUpperCase() + a.slice(1)} is already in ${p.name.split(" ")[0]}'s current medicines.`]); });
+    INTERACTIONS.forEach(([pair, msg, tone]) => { if (pair.every(x => all.includes(x)) && pair.some(x => added.includes(x))) issues.push([tone, `${pair.map(x => x[0].toUpperCase() + x.slice(1)).join(" + ")}: ${msg}`]); });
+    box.innerHTML = `<div class="adm-card p-6 sm:p-7 ${issues.some(i => i[0] === "red") ? "!border-red-200" : issues.length ? "!border-amber-200" : ""}">
+      <div class="flex flex-wrap items-center justify-between gap-3"><h2 class="dr-section-title flex items-center gap-2">${svg("shield", 16)} Safety check</h2>
+        <span class="kit-badge kit-badge--${issues.some(i => i[0] === "red") ? "red" : issues.length ? "amber" : "mint"}">${issues.length ? `${issues.length} to review` : added.length ? "No issues found" : "Add medicines to check"}</span></div>
+      <div class="mt-4 grid sm:grid-cols-2 gap-4">
+        <div><p class="kit-micro mb-2">Currently taking</p><div class="kit-tags">${p.meds.length ? p.meds.map(m => `<span class="kit-tag">${esc(m)}</span>`).join("") : '<span class="text-sm text-slate-500">No current medicines</span>'}</div></div>
+        <div><p class="kit-micro mb-2">Conditions</p><div class="kit-tags">${p.conditions.length ? p.conditions.map(c => `<span class="kit-tag">${esc(c)}</span>`).join("") : '<span class="text-sm text-slate-500">None recorded</span>'}</div></div>
+      </div>
+      ${issues.length ? `<ul class="mt-4 space-y-2">${issues.map(([t, m]) => `<li class="flex items-start gap-2 rounded-xl px-3 py-2.5 text-[13px] ${t === "red" ? "bg-red-50 text-red-800" : "bg-amber-50 text-amber-800"}">${svg("alert", 15)}<span>${esc(m)}</span></li>`).join("")}</ul>` : ""}
+    </div>`;
   }
 
   // Delegated input → draft binding
-  $("#rx-body").addEventListener("input", e => setDraft(e.target));
+  $("#rx-body").addEventListener("input", e => { setDraft(e.target); if (e.target.dataset.k?.startsWith("meds.")) renderSafety(); });
   $("#rx-body").addEventListener("change", e => {
     setDraft(e.target);
     if (e.target.id === "rx-patient") $("#rx-patient-hint").innerHTML = patientHint();
+    renderSafety();
   });
   function setDraft(el) {
     const k = el.dataset.k;
@@ -628,6 +828,30 @@
     syncDirty();
   }
 
+  function renderProfileAside() {
+    const d = state.doctor;
+    const checks = [
+      ["Professional bio (120+ characters)", d.bio.trim().length >= 120],
+      ["At least two experience entries", d.experience.length >= 2],
+      ["Consultation fee set", Number(d.fee) > 0],
+      ["Verified licence", !!d.license],
+      ["Professional title shown to patients", d.title.trim().length > 3],
+    ];
+    const pct = Math.round((checks.filter(c => c[1]).length / checks.length) * 100);
+    $("#profile-complete").innerHTML = `
+      <div class="flex items-center gap-3">${K.ring(pct, { size: 52, stroke: 6, font: 12 })}<div><p class="text-[13px] font-bold text-slate-900">Profile strength</p><p class="text-[11.5px] text-slate-500">Complete profiles get more bookings.</p></div></div>
+      <ul class="mt-3 space-y-1.5">${checks.map(([l, ok]) => `<li class="flex items-center gap-2 text-[12px] ${ok ? "text-slate-500" : "text-slate-800 font-medium"}"><span class="${ok ? "text-brand" : "text-slate-300"}">${svg(ok ? "checkCircle" : "plus", 13)}</span>${l}</li>`).join("")}</ul>`;
+    const m = d.monthly;
+    $("#practice-stats").innerHTML = `
+      <div class="flex items-center justify-between"><p class="text-[13px] font-bold text-slate-900">Practice · 6 months</p><span class="kit-delta kit-delta--up">▲ ${Math.round(((m[5] - m[4]) / m[4]) * 100)}%</span></div>
+      <div class="mt-2" id="practice-chart"></div>
+      <div class="grid grid-cols-2 gap-2 mt-3">
+        <div class="rounded-xl bg-slate-50 p-2.5"><p class="text-lg font-bold">${d.rating} <span class="text-amber-500">★</span></p><p class="text-[10.5px] text-slate-500">${d.reviews} reviews</p></div>
+        <div class="rounded-xl bg-slate-50 p-2.5"><p class="text-lg font-bold">${d.replyMinutes} min</p><p class="text-[10.5px] text-slate-500">Median reply</p></div>
+      </div>`;
+    K.bars($("#practice-chart"), { labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"], height: 130, highlight: 5, series: [{ name: "Consultations", color: "#029C6B", values: m }], ariaLabel: "Consultations per month" });
+  }
+
   const isDirty = () => JSON.stringify(profileDraft) !== JSON.stringify(pick(state.doctor));
   const pick = d => ({ name: d.name, qualification: d.qualification, specialization: d.specialization, license: d.license, fee: String(d.fee), title: d.title, mobile: d.mobile, email: d.email, bio: d.bio, experience: structuredClone(d.experience) });
   function syncDirty() {
@@ -690,6 +914,7 @@
     profileDraft = pick(state.doctor);
     syncDoctor();
     renderProfile();
+    renderProfileAside();
     toast("Profile saved", "Saved in this browser only. The profile API isn't connected yet.");
   });
 
@@ -726,7 +951,7 @@
     if (view === "patients") patientsTable.render();
     if (view === "chat") showChat(arg ? decodeURIComponent(arg) : null);
     if (view === "prescribe") openPrescribe(arg ? decodeURIComponent(arg) : null);
-    if (view === "profile") { profileDraft = pick(state.doctor); renderProfile(); }
+    if (view === "profile") { profileDraft = pick(state.doctor); renderProfile(); renderProfileAside(); }
 
     window.scrollTo(0, 0);
     const h = $(`[data-view="${view}"] h1`);
@@ -734,6 +959,35 @@
     first = false;
   }
   let first = true;
+
+  // Notifications · help · palette
+  const noteItems = [
+    { id: "crit", icon: "alert", tone: "red", title: "<strong>Ananya Sharma</strong> (critical) is waiting in an active video consult", time: "Started 9:30 AM", read: false, href: "#chat/PRV-982-44X" },
+    { id: "msg", icon: "message", tone: "violet", title: "<strong>Priya Sharma</strong> sent 2 new messages about evening tiredness", time: "10:42 AM", read: false, href: "#chat/PRV-882-901" },
+    { id: "lab", icon: "flask", tone: "green", title: "HbA1c report uploaded for <strong>Amit Patel</strong> by Apollo Diagnostics", time: "Yesterday", read: true, href: "#chat/PRV-102-445" },
+    { id: "fu", icon: "calendar", tone: "amber", title: "<strong>Arjun Menon</strong> is due an INR review today at 12:30 PM", time: "Yesterday", read: true, run: () => openRecord(patient("PRV-640-13D")) },
+  ];
+  var notes = K.notifications($("#dr-notes"), { items: () => noteItems });
+  K.help($("#dr-help"), {
+    title: "Doctor portal help",
+    guide: [{ label: "Queue", href: "#queue" }, { label: "Patients", href: "#patients" }, { label: "Messages", href: "#chat" }, { label: "Prescribe", href: "#prescribe" }],
+    topics: [
+      { q: "How is the queue ordered?", a: "Active consults first, then by the patient's clinical risk (critical → healthy), then by appointment time. Switch to “By time” in the sort menu for a chronological view." },
+      { q: "What does the safety check look at?", a: "Medicines you add are compared with the patient's current medicines for duplicates and a set of common high-risk interactions. It supports, not replaces, clinical judgement." },
+      { q: "Do patients receive my messages?", a: "Not yet — messaging isn't connected, so messages stay in this browser. Video calls are a preview of the consult experience." },
+      { q: "How do I start a video consultation?", a: "Open the patient's conversation in Messages and press the green camera button. Ending the call logs its duration in the conversation." },
+    ],
+  });
+  K.palette({
+    placeholder: "Search patients, screens and actions…",
+    items: () => [
+      ...[["Priority queue", "#queue", "activity"], ["My patients", "#patients", "users"], ["Messages", "#chat", "message"], ["New prescription", "#prescribe", "clipboard"], ["My profile", "#profile", "settings"]].map(([label, href, icon]) => ({ group: "Go to", label, href, icon })),
+      ...state.patients.map(p => ({ group: "Patients", label: p.name, hint: `${p.risk === "Unknown" ? "Not assessed" : p.risk} · ${p.id}`, icon: "users", keywords: p.conditions.join(" "), run: () => openRecord(p) })),
+      ...state.patients.map(p => ({ group: "Message", label: `Message ${p.name}`, icon: "message", href: `#chat/${p.id}` })),
+      ...state.patients.map(p => ({ group: "Prescribe", label: `Prescribe for ${p.name}`, icon: "clipboard", href: `#prescribe/${p.id}` })),
+    ],
+  });
+  $$("[data-today]").forEach(e => { e.textContent = "26 June 2026"; });
 
   U.bindDrawer();
   U.bindUnbuilt();

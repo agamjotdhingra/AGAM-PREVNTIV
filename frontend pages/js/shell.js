@@ -18,7 +18,7 @@
     footer.innerHTML = `
       <div class="max-w-admin mx-auto px-4 sm:px-8 py-5 flex flex-col md:flex-row items-center gap-3 md:gap-6 text-xs text-slate-500">
         <span class="text-base font-semibold text-brand">Prevntiv</span>
-        <span class="md:mx-auto">© ${new Date().getFullYear()} Prevntiv India. All rights reserved.</span>
+        <span class="md:mx-auto">© ${new Date().getFullYear()} Prevntiv India. All rights reserved. <span class="ml-2 inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700" title="No backend is connected. Data is sample data and changes stay in this browser.">Demo environment · sample data</span></span>
         <nav class="flex flex-wrap justify-center items-center gap-x-5 gap-y-1" aria-label="Footer">
           <span>Privacy Policy</span><span>Terms of Service</span><span>Compliance</span>
           <a href="mailto:support@prevntiv.com" class="adm-link !text-xs">Contact support</a>
@@ -41,7 +41,7 @@
     menu.hidden = true;
     menu.innerHTML = `
       <a role="menuitem" class="adm-menu-item" href="${ROLE_PICKER}">Switch role</a>
-      <button type="button" role="menuitem" class="adm-menu-item w-full text-left" data-unbuilt="Account settings">Account settings</button>
+      <button type="button" role="menuitem" class="adm-menu-item w-full text-left" data-account-settings>Account settings</button>
       <a role="menuitem" class="adm-menu-item" href="/">Back to Prevntiv home</a>`;
     document.body.appendChild(menu);
 

@@ -102,11 +102,44 @@
     { name: "Dr. Kavya Nair", qualification: "MBBS, MS (Obstetrics)", empId: "EMP-7466", role: "Doctor", shiftTime: "8:00 AM - 4:00 PM", shift: "Morning", onDuty: true },
   ];
 
+  // ---------- Billing (daily room rates in ₹; payer and settlement per admission) ----------
+  const rates = { general: 4500, surgical: 9500, icu: 28000, maternity: 7500, emergency: 6000, paediatric: 5200 };
+  const billing = {
+    a1: { payer: "Insurance" }, a2: { payer: "Ayushman Bharat" }, a3: { payer: "Insurance" }, a4: { payer: "Cash" },
+    a5: { payer: "Cash", discharged: "23 Jun 2026", status: "Paid" },
+    a6: { payer: "Insurance", discharged: "26 Jun 2026", status: "Pending" },
+    a7: { payer: "Corporate" }, a8: { payer: "Ayushman Bharat" }, a9: { payer: "Insurance" }, a10: { payer: "Cash" },
+    a11: { payer: "Insurance" },
+    a12: { payer: "Corporate", discharged: "22 Jun 2026", status: "Overdue" },
+  };
+  // Invoices for patients discharged earlier in June (not in the admissions list above).
+  const pastInvoices = [
+    { id: "INV-26-0584", patient: "Deepak Malhotra", patientId: "PR-5120N", wardId: "surgical", admitted: "02 Jun 2026", discharged: "08 Jun 2026", payer: "Insurance", amount: 214500, status: "Paid" },
+    { id: "INV-26-0591", patient: "Lakshmi Narayan", patientId: "PR-4471P", wardId: "general", admitted: "05 Jun 2026", discharged: "09 Jun 2026", payer: "Ayushman Bharat", amount: 41200, status: "Paid" },
+    { id: "INV-26-0602", patient: "Harpreet Kaur", patientId: "PR-3390Q", wardId: "maternity", admitted: "08 Jun 2026", discharged: "11 Jun 2026", payer: "Corporate", amount: 96800, status: "Paid" },
+    { id: "INV-26-0617", patient: "Mohammed Irfan", patientId: "PR-8812R", wardId: "icu", admitted: "06 Jun 2026", discharged: "13 Jun 2026", payer: "Insurance", amount: 382400, status: "Pending" },
+    { id: "INV-26-0623", patient: "Ritu Agarwal", patientId: "PR-2275S", wardId: "general", admitted: "12 Jun 2026", discharged: "15 Jun 2026", payer: "Cash", amount: 28900, status: "Overdue" },
+    { id: "INV-26-0630", patient: "Siddharth Rao", patientId: "PR-6601T", wardId: "emergency", admitted: "15 Jun 2026", discharged: "16 Jun 2026", payer: "Cash", amount: 18400, status: "Paid" },
+    { id: "INV-26-0641", patient: "Anjali Bose", patientId: "PR-7754U", wardId: "paediatric", admitted: "14 Jun 2026", discharged: "18 Jun 2026", payer: "Ayushman Bharat", amount: 33600, status: "Pending" },
+    { id: "INV-26-0652", patient: "Varun Chopra", patientId: "PR-1906V", wardId: "surgical", admitted: "13 Jun 2026", discharged: "19 Jun 2026", payer: "Insurance", amount: 198700, status: "Overdue" },
+  ];
+  // Hospital-wide monthly totals (₹), Jan–Jun 2026.
+  const revenue = [
+    { month: "Jan", billed: 14200000, collected: 12850000 },
+    { month: "Feb", billed: 13650000, collected: 12480000 },
+    { month: "Mar", billed: 15100000, collected: 13720000 },
+    { month: "Apr", billed: 15880000, collected: 14310000 },
+    { month: "May", billed: 16940000, collected: 15260000 },
+    { month: "Jun", billed: 17820000, collected: 15530000 },
+  ];
+
   window.HOSPITAL_DATA = {
     hospital: { name: "Apollo Medics", city: "New Delhi" },
+    rates, billing, pastInvoices, revenue,
     asOf: "26 June 2026",
     lastSynced: "2 minutes ago.",
     onDuty: { doctors: 42, nurses: 86 },
+    staffTotal: 214,
     wards, beds, admissions, summaries, staff,
   };
 })();

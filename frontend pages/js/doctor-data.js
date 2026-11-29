@@ -16,6 +16,9 @@ window.DOCTOR_DATA = {
     email: "dr.amit.kumar@prevntiv.in",
     yearsExperience: 15,
     totals: { patients: 1200, consultations: 5000 },
+    // Last 6 months of consultations (Jan–Jun 2026), patient rating and median reply time.
+    monthly: [312, 334, 351, 368, 389, 402],
+    rating: 4.8, reviews: 326, replyMinutes: 18,
     bio: "Dr. Amit Kumar is a Senior Cardiologist with over 15 years of practice. He specialises in interventional cardiology and has performed numerous complex angioplasties. Committed to preventive heart care, he believes in early detection and lifestyle management.",
     experience: [
       { role: "Senior Cardiologist", place: "Apollo Hospital", from: "2010", to: "Present" },

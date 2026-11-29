@@ -10,15 +10,15 @@ window.ADMIN_DATA = {
     totalLabs: 156,
     totalHospitals: 84,
     criticalPatients: 214,
-    todaysAppointments: 1842,
+    todaysAppointments: 538,
     totalReports: 45210,
   },
 
   regions: [
-    { region: "Maharashtra", patients: 4280, hospitals: 42, labs: 38, doctors: 215 },
-    { region: "Karnataka", patients: 3150, hospitals: 31, labs: 28, doctors: 184 },
-    { region: "Delhi NCR", patients: 2820, hospitals: 24, labs: 22, doctors: 168 },
-    { region: "Tamil Nadu", patients: 2230, hospitals: 18, labs: 16, doctors: 124 },
+    { region: "Maharashtra", patients: 4280, hospitals: 28, labs: 41, doctors: 268 },
+    { region: "Karnataka", patients: 3150, hospitals: 20, labs: 36, doctors: 214 },
+    { region: "Delhi NCR", patients: 2820, hospitals: 19, labs: 42, doctors: 205 },
+    { region: "Tamil Nadu", patients: 2230, hospitals: 17, labs: 37, doctors: 155 },
   ],
 
   performance: {
@@ -41,10 +41,11 @@ window.ADMIN_DATA = {
   ],
 
   riskDistribution: [
-    { label: "Healthy", pct: 60, color: "#10B981" },
-    { label: "Moderate", pct: 25, color: "#F59E0B" },
-    { label: "High", pct: 10, color: "#F97316" },
-    { label: "Critical", pct: 5, color: "#991B1B" },
+    // Counts sum to kpis.totalPatients; Critical equals kpis.criticalPatients.
+    { label: "Healthy", count: 7898, color: "#10B981" },
+    { label: "Moderate", count: 3120, color: "#F59E0B" },
+    { label: "High", count: 1248, color: "#F97316" },
+    { label: "Critical", count: 214, color: "#991B1B" },
   ],
 
   activity: [
@@ -128,5 +129,35 @@ window.ADMIN_DATA = {
     { id: "n3", icon: "flask", tone: "green", title: "Lab Results Available", body: "Complete Blood Count (CBC) results for patient Priya Patil are now available for review in the patient portal.", time: "Yesterday", read: false },
     { id: "n4", icon: "verified", tone: "blue", title: "12 verification requests awaiting review", body: "New doctor, lab and hospital applications were submitted in the last 7 days.", time: "Yesterday", read: false },
     { id: "n5", icon: "report", tone: "green", title: "Weekly platform report ready", body: "The report for 16–22 June 2026 has been generated and is ready to download.", time: "2 days ago", read: true },
+  ],
+
+  // Monthly network totals, Jul 2025 – Jun 2026 (end-of-month counts; appointments and reports are per month).
+  growth: {
+    months: ["Jul", "Aug", "Sep", "Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+    patients: [6120, 6640, 7180, 7710, 8240, 8790, 9310, 9880, 10470, 11120, 11790, 12480],
+    doctors: [512, 538, 566, 597, 621, 652, 684, 713, 748, 781, 812, 842],
+    hospitals: [52, 55, 58, 61, 64, 67, 70, 73, 76, 79, 82, 84],
+    labs: [98, 103, 109, 114, 119, 125, 131, 137, 142, 147, 152, 156],
+    appointments: [5210, 5640, 6020, 6480, 6910, 7340, 8120, 9040, 10210, 11030, 12460, 13780],
+    reports: [2410, 2620, 2840, 3010, 3220, 3460, 3690, 3920, 4180, 4390, 4610, 4880],
+  },
+  funnel: [
+    { stage: "Applications started", value: 412 },
+    { stage: "Documents uploaded", value: 318 },
+    { stage: "Verification passed", value: 241 },
+    { stage: "Approved & live", value: 229 },
+  ],
+  adoption: [
+    { feature: "Wearable vitals sync", pct: 64 },
+    { feature: "Lab reports in app", pct: 58 },
+    { feature: "Teleconsultation", pct: 41 },
+    { feature: "Digital prescriptions", pct: 37 },
+    { feature: "Prevntiv SI insights", pct: 33 },
+    { feature: "Family access sharing", pct: 18 },
+  ],
+  admins: [
+    { name: "Nisha Verma", email: "nisha.verma@prevntiv.in", role: "Super admin", lastActive: "Active now" },
+    { name: "SysAdmin_01", email: "ops@prevntiv.in", role: "Operations", lastActive: "12 mins ago" },
+    { name: "Karthik Iyer", email: "karthik.iyer@prevntiv.in", role: "Compliance", lastActive: "Yesterday" },
   ],
 };
