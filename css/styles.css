@@ -393,3 +393,17 @@ body {
     break-inside: avoid;
   }
 }
+
+/* Phone and tablet header: logo + utilities on the first row, the section nav scrolls sideways on the second. */
+@media (max-width: 1023px) {
+  body > header > div { height: auto !important; flex-wrap: wrap; row-gap: 10px; padding-top: 12px; padding-bottom: 10px; }
+  body > header > div > div:first-child { display: contents; }
+  body > header > div > div:first-child > a { order: 1; }
+  body > header > div > div:last-child { order: 2; margin-left: auto; min-width: 0; }
+  body > header nav[id^="header-nav"] { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  body > header nav[id^="header-nav"]::-webkit-scrollbar { display: none; }
+  body > header nav[id^="header-nav"] > * { flex-shrink: 0; }
+}
+
+/* Off-screen tooltips and drawers must never widen the page. */
+html, body { overflow-x: clip; }

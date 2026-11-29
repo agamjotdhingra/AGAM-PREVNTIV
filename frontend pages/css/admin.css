@@ -113,8 +113,9 @@
 /* ---------- Cards ---------- */
 .adm-card {
   background: #FFFFFF;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .04);
+  border: 1px solid #E8EDF3;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, .03), 0 1px 2px -1px rgba(15, 23, 42, .03);
 }
 .adm-kpi { padding: 18px 20px; min-height: 104px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
 .adm-kpi h2 { font-size: 13px; color: #64748B; line-height: 1.35; }
@@ -123,6 +124,7 @@
 
 /* ---------- Buttons & links ---------- */
 .adm-btn-primary, .adm-btn-outline, .adm-btn-inverse, .adm-btn-danger {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -132,11 +134,22 @@
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
-  border-radius: 8px;
-  transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s;
+  border-radius: 10px;
+  transition: background-color .15s, border-color .15s, color .15s, box-shadow .15s, transform .12s;
 }
-.adm-btn-primary { background: var(--adm-brand); color: #FFFFFF; }
-.adm-btn-primary:hover { background: var(--adm-brand-dark); }
+.adm-btn-primary:active:not(:disabled), .adm-btn-outline:active:not(:disabled), .adm-btn-inverse:active:not(:disabled), .adm-btn-danger:active:not(:disabled) { transform: scale(.98); }
+.adm-btn-primary:disabled, .adm-btn-outline:disabled, .adm-btn-danger:disabled { opacity: .5; cursor: not-allowed; }
+.adm-btn-primary { background: var(--adm-brand); color: #FFFFFF; box-shadow: 0 1px 2px rgba(2, 156, 107, .25); }
+.adm-btn-primary:hover:not(:disabled) { background: var(--adm-brand-dark); box-shadow: 0 4px 12px -2px rgba(2, 156, 107, .35); }
+/* Loading state: <button class="adm-btn-primary is-loading"> keeps its width, shows a spinner */
+.is-loading { color: transparent !important; pointer-events: none; }
+.is-loading::after {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px;
+  border: 2px solid rgba(255, 255, 255, .55); border-top-color: #FFFFFF; border-radius: 9999px;
+  animation: adm-spin .7s linear infinite;
+}
+.adm-btn-outline.is-loading::after { border-color: #CBD5E1; border-top-color: var(--adm-brand); }
+@keyframes adm-spin { to { transform: rotate(360deg); } }
 .adm-btn-outline { background: #FFFFFF; color: #334155; border: 1px solid #CBD5E1; }
 .adm-btn-outline:hover { background: #F8FAFC; border-color: #94A3B8; }
 .adm-btn-outline[aria-pressed="true"], .adm-btn-outline[aria-expanded="true"] { border-color: var(--adm-brand); color: var(--adm-brand); }
@@ -404,8 +417,8 @@
 .adm-title--section { font-size: 22px; }
 .adm-label-caps { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #64748B; }
 
-.adm-card--link { transition: box-shadow .15s, transform .15s; }
-.adm-card--link:hover { box-shadow: 0 4px 16px -6px rgba(15, 23, 42, .14); transform: translateY(-1px); }
+.adm-card--link { transition: box-shadow .25s cubic-bezier(.16,1,.3,1), transform .25s cubic-bezier(.16,1,.3,1), border-color .2s; }
+.adm-card--link:hover { border-color: #CBD5E1; box-shadow: 0 8px 20px -4px rgba(2, 156, 107, .10); transform: translateY(-2px); }
 .adm-card--link:focus-visible { outline: none; box-shadow: var(--adm-focus); }
 
 .adm-back {
@@ -420,7 +433,7 @@
 .adm-back:hover { color: #0F172A; }
 .adm-back:focus-visible { outline: none; box-shadow: var(--adm-focus); }
 
-.adm-empty-inline { margin-top: 24px; padding: 40px 16px; text-align: center; font-size: 13px; color: #64748B; background: #FFFFFF; border-radius: 12px; }
+.adm-empty-inline { margin-top: 24px; padding: 40px 16px; text-align: center; font-size: 13px; color: #64748B; background: #FFFFFF; border: 1px dashed #CBD5E1; border-radius: 16px; }
 
 /* Occupancy colouring shared by ward table, ward cards, capacity meter */
 .occ-normal   { --occ: #029C6B; --occ-text: #017A53; }
@@ -441,11 +454,12 @@
   padding: 18px;
   text-align: left;
   background: #FFFFFF;
-  border-radius: 12px;
+  border: 1px solid #E8EDF3;
+  border-radius: 16px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .04);
   transition: box-shadow .15s, transform .15s;
 }
-.adm-ward:hover { box-shadow: 0 6px 20px -8px rgba(15, 23, 42, .18); transform: translateY(-1px); }
+.adm-ward:hover { border-color: #CBD5E1; box-shadow: 0 8px 20px -4px rgba(2, 156, 107, .10); transform: translateY(-2px); }
 .adm-ward:focus-visible { outline: none; box-shadow: var(--adm-focus); }
 .adm-ward-icon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: color-mix(in srgb, var(--occ) 12%, white); color: var(--occ-text); }
 
@@ -460,11 +474,11 @@
   text-align: left;
   background: #FFFFFF;
   border: 1px solid transparent;
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: 0 1px 2px rgba(15, 23, 42, .04), 0 1px 3px rgba(15, 23, 42, .04);
-  transition: box-shadow .15s, border-color .15s;
+  transition: box-shadow .15s, border-color .15s, transform .15s;
 }
-.adm-bed:hover { box-shadow: 0 6px 20px -8px rgba(15, 23, 42, .18); }
+.adm-bed:hover { box-shadow: 0 8px 20px -6px rgba(15, 23, 42, .16); transform: translateY(-2px); }
 .adm-bed:focus-visible { outline: none; box-shadow: var(--adm-focus); }
 .adm-bed-dot { position: absolute; top: 14px; right: 14px; width: 8px; height: 8px; border-radius: 9999px; }
 .adm-bed-code { margin-top: 10px; font-size: 26px; line-height: 1.1; font-weight: 500; letter-spacing: -0.01em; color: #0F172A; font-variant-numeric: tabular-nums; }

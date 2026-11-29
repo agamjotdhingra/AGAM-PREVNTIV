@@ -7,8 +7,10 @@ window.LAB_DATA = {
   lab: { name: "Apollo Diagnostics" },
   lastUpdated: "Today, 09:45 AM IST",
   // Historical totals before the sample report list below.
-  totals: { published: 1248, patientsServed: 3892, critical: 24 },
-  byType: { Hematology: 412, Biochemistry: 528, Radiology: 184, Pathology: 124 },
+  // All-time totals since onboarding (about 12 months at ~40 reports a day). byType sums to published.
+  today: "26 June 2026",
+  totals: { published: 14976, patientsServed: 3892, critical: 418 },
+  byType: { Hematology: 4944, Biochemistry: 6336, Radiology: 2208, Pathology: 1488 },
   categories: ["Hematology", "Biochemistry", "Radiology", "Pathology", "Cardiology", "Endocrinology"],
 
   patients: [
@@ -33,5 +35,23 @@ window.LAB_DATA = {
     { id: "RPT-2026-8906", name: "Echocardiogram", patientId: "PRE-1042-C", category: "Cardiology", date: "22 June 2026", status: "Normal", findings: "LVEF 58%. No regional wall motion abnormality." },
     { id: "RPT-2026-8907", name: "Liver Function Test", patientId: "PRE-6604-E", category: "Biochemistry", date: "21 June 2026", status: "Normal", findings: "ALT 28 U/L, AST 24 U/L, bilirubin 0.8 mg/dL." },
     { id: "RPT-2026-8908", name: "MRI Lumbar Spine", patientId: "PRE-7731-D", category: "Radiology", date: "20 June 2026", status: "Normal", findings: "Mild disc desiccation at L4–L5 without nerve root compression." },
+  ],
+
+  // Collected samples awaiting a report. collectedHoursAgo is relative to "now" on the dashboard.
+  worklist: [
+    { id: "SMP-44821", patientId: "PRE-1042-C", test: "Lipid Profile", category: "Biochemistry", collectedHoursAgo: 20, slaHours: 24, priority: "Routine" },
+    { id: "SMP-44826", patientId: "PRE-9921-A", test: "Serum Electrolytes", category: "Biochemistry", collectedHoursAgo: 5, slaHours: 6, priority: "Urgent" },
+    { id: "SMP-44830", patientId: "PRE-6604-E", test: "Complete Blood Count", category: "Hematology", collectedHoursAgo: 3, slaHours: 12, priority: "Routine" },
+    { id: "SMP-44833", patientId: "PRE-7731-D", test: "Peripheral Smear", category: "Hematology", collectedHoursAgo: 9, slaHours: 12, priority: "Urgent" },
+    { id: "SMP-44837", patientId: "PRE-9923-C", test: "HbA1c", category: "Biochemistry", collectedHoursAgo: 2, slaHours: 24, priority: "Routine" },
+  ],
+  // Average hours from collection to published report, last 30 days, and the lab's target.
+  turnaround: { Hematology: 6.2, Biochemistry: 9.8, Radiology: 18.5, Pathology: 26.4, Cardiology: 14.1, Endocrinology: 22.7 },
+  turnaroundTarget: 24,
+  integrations: [
+    { id: "abha", name: "ABHA / ABDM Health Locker", detail: "Push reports to patients' health lockers", connected: true },
+    { id: "lis", name: "Lab Information System (HL7)", detail: "Import results from analysers", connected: true },
+    { id: "whatsapp", name: "WhatsApp report delivery", detail: "Send report links to patients", connected: false },
+    { id: "ehr", name: "Hospital EHR bridge", detail: "Share critical values with treating physicians", connected: false },
   ],
 };

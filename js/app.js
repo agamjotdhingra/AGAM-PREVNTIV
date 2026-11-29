@@ -128,14 +128,8 @@ function initNavigation() {
       } else if (target === "manage-access" || target === "manage") {
         navigateTo("manage-access");
       } else {
-        // User instruction: "the buttons on the header of the screens are navigating buttons do not make futherscreens for them i wil provide to integrate."
-        setActiveNav(target);
-        showToast(`${target.charAt(0).toUpperCase() + target.slice(1)} navigation trigger: Ready for external module integration.`);
-        
-        // Return active state to dashboard after brief preview if desired, or keep highlighted tab
-        setTimeout(() => {
-          // Keep active pill visible or provide feedback
-        }, 300);
+        // Unknown targets fall back to the dashboard rather than a placeholder.
+        navigateTo("dashboard");
       }
     });
   });
@@ -2566,7 +2560,7 @@ function renderChatDoctorsList(filteredList = null) {
             </div>
             <p class="text-[11px] text-slate-400 truncate mb-1">${doc.specialty} • ${doc.subSpecialty}</p>
             <div class="flex items-center justify-between">
-              <p class="text-xs ${msgColor} truncate">${doc.lastMessage}</p>
+              <p class="text-xs ${msgColor} truncate">${escapeHtml(doc.lastMessage)}</p>
               ${doc.unread ? '<span class="w-2 h-2 rounded-full bg-[#029C6B] flex-shrink-0 ml-2"></span>' : ''}
             </div>
           </div>
@@ -2663,6 +2657,11 @@ function renderActiveChat() {
   renderActiveMessages(doc);
 }
 
+/** Escape user-entered text before it is placed in HTML. */
+function escapeHtml(v) {
+  return String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
 function renderActiveMessages(doc = null) {
   const container = document.getElementById("chat-messages-container");
   if (!container || !prevntivData.chatDashboard) return;
@@ -2691,7 +2690,7 @@ function renderActiveMessages(doc = null) {
               ${currentDoc.initials}
             </div>
             <div class="bg-white rounded-2xl rounded-tl-sm p-4 text-xs text-slate-700 shadow-2xs border border-slate-100 leading-relaxed">
-              ${m.text}
+              ${escapeHtml(m.text)}
             </div>
           </div>
         </div>
@@ -2701,7 +2700,7 @@ function renderActiveMessages(doc = null) {
         <div class="flex flex-col items-end max-w-[85%] sm:max-w-[75%] ml-auto space-y-1">
           <div class="flex items-start gap-2.5 justify-end">
             <div class="bg-[#029C6B] text-white rounded-2xl rounded-tr-sm p-3.5 sm:p-4 text-xs leading-relaxed shadow-2xs">
-              ${m.text}
+              ${escapeHtml(m.text)}
             </div>
             <div class="w-7 h-7 rounded-full overflow-hidden bg-emerald-100 border border-emerald-200 flex-shrink-0 mt-0.5 shadow-2xs">
               <img src="assets/priya_avatar_exact.png" alt="Priya Sharma" class="w-full h-full object-cover" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\\'font-bold text-[#029C6B] text-[10px]\\'>PS</span>'">
@@ -3524,9 +3523,9 @@ function handleUploadDocument(e) {
   const rd = prevntivData.recordsDashboard;
   if (!rd) return;
 
-  const title = document.getElementById("upload-doc-title")?.value.trim() || "Uploaded_Document.pdf";
+  const title = escapeHtml(document.getElementById("upload-doc-title")?.value.trim() || "Uploaded_Document.pdf");
   const category = document.getElementById("upload-doc-category")?.value || "Other";
-  const issuer = document.getElementById("upload-doc-issuer")?.value.trim() || "Attending Physician";
+  const issuer = escapeHtml(document.getElementById("upload-doc-issuer")?.value.trim() || "Attending Physician");
   const accessType = document.querySelector('input[name="upload-access-type"]:checked')?.value || "shared";
 
   const isPrivate = accessType === "private";
@@ -4026,10 +4025,10 @@ function handleCommitUpload(e) {
   }
 
   const staged = (rd.stagedUploads && rd.stagedUploads.length > 0) ? rd.stagedUploads[0] : null;
-  const docTitle = staged?.title || "Blood_Test_Results_Q2.pdf";
-  const docDate = dateInput?.value.trim() || "26 June 2026";
-  const docDoctor = doctorInput?.value.trim() || "Dr. Amit Sharma";
-  const docNotes = notesInput?.value.trim() || "";
+  const docTitle = escapeHtml(staged?.title || "Blood_Test_Results_Q2.pdf");
+  const docDate = escapeHtml(dateInput?.value.trim() || "26 June 2026");
+  const docDoctor = escapeHtml(doctorInput?.value.trim() || "Dr. Amit Sharma");
+  const docNotes = escapeHtml(notesInput?.value.trim() || "");
 
   // Map category to standard badge label
   let displayCategory = "Lab Result";
@@ -4393,8 +4392,8 @@ function submitGiveAccessForm(e) {
   const expirySelect = document.getElementById("give-access-expiry-select");
   const typeSelect = document.getElementById("give-access-type-select");
 
-  const name = nameInput ? nameInput.value.trim() : "";
-  const role = roleInput ? roleInput.value.trim() : "";
+  const name = escapeHtml(nameInput ? nameInput.value.trim() : "");
+  const role = escapeHtml(roleInput ? roleInput.value.trim() : "");
   const scope = scopeSelect ? scopeSelect.value : "Everything";
   const expiry = expirySelect ? expirySelect.value : "Expires in 1 year";
   const iconType = typeSelect ? typeSelect.value : "doctor";
@@ -5605,9 +5604,22 @@ window.filterAccessLog = filterAccessLog;
 window.openAuthorityAccessLog = openAuthorityAccessLog;
 window.exportAccessLog = exportAccessLog;
 
-
-
-
-
-
-
+/**
+ * Preferences modal: persist unit and notification choices in this browser.
+ */
+(function initPreferences() {
+  const KEY = "prevntiv:patient.prefs";
+  const unit = document.getElementById("pref-temp-unit");
+  const alerts = document.getElementById("pref-vital-alerts");
+  const digest = document.getElementById("pref-si-digest");
+  const save = document.getElementById("pref-save");
+  if (!unit || !save) return;
+  try {
+    const p = JSON.parse(localStorage.getItem(KEY) || "null");
+    if (p) { unit.value = p.unit; alerts.checked = p.alerts; digest.checked = p.digest; }
+  } catch (e) { /* ignore unreadable preferences */ }
+  save.addEventListener("click", () => {
+    try { localStorage.setItem(KEY, JSON.stringify({ unit: unit.value, alerts: alerts.checked, digest: digest.checked })); } catch (e) { /* private mode */ }
+    showToast("Preferences saved on this device.");
+  });
+})();
